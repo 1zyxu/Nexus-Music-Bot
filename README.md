@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://chatgpt.com/backend-api/estuary/content?id=file_000000000c5072079d39291dacfa8277&ts=494036&p=fs&cid=1&sig=d292d58b67b5d88b6079db71d57aafe310343835d14b79a3299a0c6d43547b57&v=0" alt="Nexus Music Bot Banner" width="100%"/>
+  <img src="https://cdn.discordapp.com/attachments/1503494832218308808/1503494861805064243/content.png?ex=6a038e34&is=6a023cb4&hm=cb9faffffca18d6e7abc9a5ae4d45f288ca23c73c8c472b7785fbe5f7986c3bb" alt="Nexus Music Bot Banner" width="100%"/>
 </p>
 
 <p align="center">
