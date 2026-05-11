@@ -1,0 +1,275 @@
+# ╔══════════════════════════════════════════════════════════════╗
+# ║              NEXUS MUSIC BOT — CONFIGURATION                ║
+# ║                                                              ║
+# ║  This is the single configuration file for Nexus.           ║
+# ║  Fill in your credentials below and you're good to go.      ║
+# ║                                                              ║
+# ║  Lines starting with # are comments and are ignored.        ║
+# ╚══════════════════════════════════════════════════════════════╝
+
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+#  DISCORD — Required
+#  Get these from: https://discord.com/developers/applications
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+discord:
+  token: ""           # Your bot token (Bot > Token)
+  client_id: ""       # Your application ID (General Information > Application ID)
+  owner_id: ""        # Your personal Discord user ID (optional, for owner-only features)
+
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+#  LAVALINK NODES — Required
+#  Add one or more audio nodes below.
+#  The bot will automatically failover to the next node if one goes down.
+#
+#  Self-hosting Lavalink? See: https://github.com/lavalink-devtools/lavalink
+#  Free public nodes:        https://lavalink.darrennathanael.com/
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+lavalink:
+  nodes:
+    - name: "Node 1 US"
+      host: "23.80.88.110"
+      port: 8271
+      password: "youshallnotpass"
+      secure: false          # Set to true if the node uses HTTPS/WSS
+
+    - name: "Node 2 UK"
+      host: "23.80.88.110"
+      port: 5335
+      password: "youshallnotpass"
+      secure: false
+
+    - name: "Node 3 IN"
+      host: "23.80.88.110"
+      port: 6127
+      password: "youshallnotpass"
+      secure: false
+
+  # Add more nodes by copying the block above ↑
+
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+#  MUSIC SETTINGS
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+music:
+  default_platform: "ytsearch"   # Search platform: ytsearch | ytmsearch | scsearch
+  autocomplete_limit: 5          # Max autocomplete suggestions shown (1–25)
+  playlist_limit: 3              # Max playlists a user can create
+  prefix: ","                    # Prefix for mention-based commands (e.g. @Nexus play)
+
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+#  SPOTIFY — Optional
+#  Enables Spotify track/album/playlist/artist resolution.
+#  Get credentials: https://developer.spotify.com/dashboard
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+spotify:
+  client_id: ""       # Spotify app Client ID
+  client_secret: ""   # Spotify app Client Secret
+
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+#  GENIUS — Optional
+#  Used as a fallback lyrics source when lrclib/lyrics.ovh fail.
+#  Get an API key: https://genius.com/api-clients
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+genius:
+  api_key: ""         # Genius API access token
+
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+#  BUG REPORTS — Optional
+#  When set, users can submit bug reports via /about which are
+#  delivered to this Discord webhook.
+#  Create a webhook: Channel Settings > Integrations > Webhooks
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+bug_report:
+  webhook_url: ""     # Discord webhook URL for bug report delivery
+
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+#  PTERODACTYL — Optional
+#  Only needed if you use the Pterodactyl panel integration
+#  (music/client.js). Leave blank if not applicable.
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+pterodactyl:
+  panel_url: ""       # e.g. https://panel.example.com
+  api_key: ""         # Application API key
+  user_api_key: ""    # Client/user API key
+
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+#  EMOJIS
+#  Custom Discord emoji IDs used throughout the bot UI.
+#  Format: <:name:ID> for static, <a:name:ID> for animated.
+#  Replace the IDs with your own server's emojis, or leave as-is
+#  to use the defaults.
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+emojis:
+  # Core UI
+  success:        "<:tick:1439864754771460177>"
+  error:          "<:error:1439865980481310720>"
+  music:          "<:music:1440604945270177906>"
+  automod:        "<:automod:1440940176590504067>"
+  stats:          "<:stats:1441407700352106618>"
+  target:         "<:staff:1441410969262751754>"
+  green:          "<:green:1440960543178621008>"
+  red:            "<:red:1440960540787736740>"
+
+  # Animated
+  search:         "<a:search:1432322032170700840>"
+  wave:           "<a:wave:1440605137952444426>"
+  crown:          "<a:crown:1440605321038139563>"
+  like:           "<a:like:1440594480922361886>"
+  home:           "<a:black1:1440394021024563251>"
+
+  # Platform logos
+  spotify:        "<:SPOTIFY:1426907237145907220>"
+  youtube:        "<:YOUTUBE:1426907239763017850>"
+  apple:          "<:apple:1435345213420867675>"
+  soundcloud:     "<:soundcloud:1435901720751243374>"
+
+  # Queue / player UI
+  queue_icon:     "<:conected:1440622275274604586>"
+  playlist_icon:  "<:queue:1440622278177067080>"
+  live_indicator: "<:green:1440960543178621008>"
+  progress_bar:   "▬"
+  dots:           "- "
+
+  # Misc
+  lightbulb:      "💡"
+  connected:      "🟢"
+  filters:        "🎛️"
+  connection:     "🔗"
+
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+#  PREFIX COMMANDS
+#  Shortcuts for mention-based commands (@Nexus <shortcut>).
+#  You can add or remove shortcuts freely.
+#  The first shortcut in the list is the "canonical" name.
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+prefix_commands:
+
+  # ── Playback ──────────────────────────────────────────────────
+  play:
+    shortcuts: [p, play]
+    description: "Play a song or playlist"
+    usage: "<song name or URL>"
+
+  skip:
+    shortcuts: [s, skip]
+    description: "Skip the current song"
+    usage: ""
+
+  stop:
+    shortcuts: [stop]
+    description: "Stop music and clear the queue"
+    usage: ""
+
+  pause:
+    shortcuts: [pause]
+    description: "Pause the current song"
+    usage: ""
+
+  resume:
+    shortcuts: [resume, unpause]
+    description: "Resume the paused song"
+    usage: ""
+
+  # ── Queue ─────────────────────────────────────────────────────
+  queue:
+    shortcuts: [q, queue]
+    description: "Show the current queue"
+    usage: ""
+
+  nowplaying:
+    shortcuts: [np, nowplaying]
+    description: "Show the currently playing song"
+    usage: ""
+
+  skipto:
+    shortcuts: [st, skipto]
+    description: "Skip to a specific position in the queue"
+    usage: "<position>"
+
+  shuffle:
+    shortcuts: [shuffle]
+    description: "Shuffle the queue"
+    usage: ""
+
+  # ── Settings ──────────────────────────────────────────────────
+  volume:
+    shortcuts: [vol, volume]
+    description: "Set or view the volume"
+    usage: "[0-100]"
+
+  loop:
+    shortcuts: [loop, repeat]
+    description: "Set loop mode"
+    usage: "<off|track|queue>"
+
+  # ── Utility ───────────────────────────────────────────────────
+  leave:
+    shortcuts: [leave, dc, disconnect]
+    description: "Disconnect bot from voice channel"
+    usage: ""
+
+  grab:
+    shortcuts: [grab, save]
+    description: "Save the current song to your DMs"
+    usage: ""
+
+  # ── Audio Filters ─────────────────────────────────────────────
+  8d:
+    shortcuts: [8d]
+    description: "Toggle 8D surround sound effect"
+    usage: ""
+
+  bassboost:
+    shortcuts: [bassboost, bass]
+    description: "Toggle bass boost filter"
+    usage: ""
+
+  nightcore:
+    shortcuts: [nightcore, nc]
+    description: "Toggle nightcore filter"
+    usage: ""
+
+  slowed:
+    shortcuts: [slowed, slow]
+    description: "Toggle slowed + reverb filter"
+    usage: ""
+
+  tremolo:
+    shortcuts: [tremolo]
+    description: "Toggle tremolo effect"
+    usage: ""
+
+  vibrato:
+    shortcuts: [vibrato]
+    description: "Toggle vibrato effect"
+    usage: ""
+
+  vibration:
+    shortcuts: [vibration, vib]
+    description: "Toggle vibration effect"
+    usage: ""
+
+  resetfilter:
+    shortcuts: [resetfilter, rf, clearfilter]
+    description: "Remove all audio filters"
+    usage: ""
+
+  # ── Information ───────────────────────────────────────────────
+  lyrics:
+    shortcuts: [lyrics, ly]
+    description: "Show live synced lyrics with translation"
+    usage: ""
+
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+#  DEBUG — Developer
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+debug: false   # Set to true to enable verbose API request/response logging
