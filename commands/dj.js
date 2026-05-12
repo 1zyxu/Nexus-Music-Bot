@@ -84,7 +84,7 @@ module.exports = {
                     )
                     .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))
                     .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`**DJ Role:** ${role}\n\n${emojis.checkMark} Users with this role can control music\n${emojis.checkMark} Administrators always have DJ access\n\n**Next Steps:**\n${emojis.lightbulb} Use \`/dj restrict skip\` to lock the skip command\n${emojis.lightbulb} Use \`/dj info\` to view your settings`)
+                        new TextDisplayBuilder().setContent(`**DJ Role:** ${role}\n\n${emojis.checkMark} Users with this role can control music\n${emojis.checkMark} Administrators always have DJ access\n\n**Next Steps:**\n- Use \`/dj restrict skip\` to lock the skip command\n- Use \`/dj info\` to view your settings`)
                     );
                 
                 await interaction.reply({
@@ -159,7 +159,7 @@ module.exports = {
             
             if (saveDJSettings(guild.id, settings)) {
                 const message = shouldRestrict
-                    ? `${emojis.success} **Command Locked!**\n\nOnly DJs and Administrators can now use \`/${commandName}\`\n\n${emojis.lightbulb} Use \`/dj restrict ${commandName} restricted:False\` to unlock it`
+                    ? `${emojis.success} **Command Locked!**\n\nOnly DJs and Administrators can now use \`/${commandName}\`\n\n- Use \`/dj restrict ${commandName} restricted:False\` to unlock it`
                     : `${emojis.success} **Command Unlocked!**\n\nEveryone can now use \`/${commandName}\``;
                 
                 const container = new ContainerBuilder()
@@ -214,7 +214,7 @@ module.exports = {
             if (!settings.enabled) {
                 const container = new ContainerBuilder()
                     .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`## ${emojis.crown} DJ Mode Configuration\n\n**Status:** ${emojis.crossMark} Disabled\n\nDJ mode is not active. Everyone can use all music commands.\n\n**Want to enable it?**\n${emojis.lightbulb} Use \`/dj setup @YourDJRole\` to get started!`)
+                        new TextDisplayBuilder().setContent(`## ${emojis.crown} DJ Mode Configuration\n\n**Status:** ${emojis.crossMark} Disabled\n\nDJ mode is not active. Everyone can use all music commands.\n\n**Want to enable it?**\n- Use \`/dj setup @YourDJRole\` to get started!`)
                     );
                 
                 return interaction.reply({
@@ -236,7 +236,7 @@ module.exports = {
                 )
                 .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))
                 .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(`**Status:** ${emojis.checkMark} Active\n**DJ Role:** ${roleText}\n**Locked Commands:** ${restrictedList}\n\n**How it works:**\n• Only DJs and Admins can use locked commands\n• Everyone else can use unlocked commands\n\n${emojis.lightbulb} Use \`/dj restrict [command]\` to lock more commands`)
+                    new TextDisplayBuilder().setContent(`**Status:** ${emojis.checkMark} Active\n**DJ Role:** ${roleText}\n**Locked Commands:** ${restrictedList}\n\n**How it works:**\n- Only DJs and Admins can use locked commands\n- Everyone else can use unlocked commands\n\n- Use \`/dj restrict [command]\` to lock more commands`)
                 );
             
             await interaction.reply({

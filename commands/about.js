@@ -71,7 +71,7 @@ module.exports = {
 
     container.addTextDisplayComponents(
       new TextDisplayBuilder().setContent(
-        `### ${emojis.connection} Extra Voice Quality\n\n` +
+        `### Extra Voice Quality\n\n` +
         `Nexus streams at maximum Lavalink quality. For **extra stereo clarity on your end**, patch your Discord client:\n\n` +
         `> ${emojis.dots} **Windows** — LOOF-sys Voice Patcher\n` +
         `> ${emojis.dots} **Win / macOS / Linux** — ProdHallow Stereo Patcher\n` +

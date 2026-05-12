@@ -202,8 +202,8 @@ function createSelectMenu(currentCategory = null) {
     const categoryEmojis = {
         playback: emojis.playback,
         queue: emojis.queueManagement,
-        filters: emojis.filters,
-        connection: emojis.connection,
+        filters: null,
+        connection: null,
         favorites: emojis.favorites,
         info: emojis.information,
         playlists: emojis.playlists,

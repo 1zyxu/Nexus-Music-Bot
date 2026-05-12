@@ -86,7 +86,7 @@ module.exports = {
 
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(`## 🎛️ Professional Audio Filters\n\nTransform your music with studio-quality effects:`)
+                new TextDisplayBuilder().setContent(`## Audio Filters\n\nTransform your music with studio-quality effects:`)
             )
             .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))
             .addActionRowComponents(rows[0])

@@ -82,7 +82,7 @@ module.exports = {
         
         for (const node of stats) {
             const isCurrent = currentNode && currentNode.name === node.name;
-            const statusEmoji = node.connected ? '🟢' : '🔴';
+            const statusEmoji = node.connected ? '●' : '○';
             const currentMarker = isCurrent ? ' **← CURRENT**' : '';
             const pingDisplay = typeof node.ping === 'number' ? `${node.ping}ms` : 'N/A';
             
