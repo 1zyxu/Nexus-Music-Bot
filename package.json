@@ -1,0 +1,35 @@
+{
+  "name": "nexus-music-bot",
+  "version": "2.0.0",
+  "description": "A high-quality Discord music bot with Lavalink support",
+  "main": "main.js",
+  "scripts": {
+    "start": "node main.js",
+    "dev": "node index.js",
+    "start:combined": "node start-combined.js"
+  },
+  "keywords": [
+    "discord",
+    "music",
+    "bot",
+    "lavalink",
+    "nexus"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@napi-rs/canvas": "^0.1.44",
+    "axios": "^1.6.0",
+    "discord.js": "^14.14.1",
+    "dotenv": "^16.4.5",
+    "genius-lyrics": "^4.4.7",
+    "js-yaml": "^4.1.1",
+    "poru": "^5.2.0",
+    "poru-spotify": "^2.0.2",
+    "sequelize": "^6.35.0",
+    "sqlite3": "^5.1.6"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
