@@ -78,7 +78,7 @@ module.exports = {
             `Volume set to \`${validation.volume}%\``;
         
         if (validation.adjusted) {
-            responseText += `\n\n⚠️ **Adjusted from ${requestedLevel}% for audio protection**`;
+            responseText += `\n\n**Adjusted from ${requestedLevel}% for audio protection**`;
         }
         
         if (validation.volume > 130) {

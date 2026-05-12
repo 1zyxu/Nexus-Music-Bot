@@ -277,18 +277,18 @@ module.exports = {
             .setCustomId('lyrics_translate')
             .setPlaceholder('Translate Lyrics')
             .addOptions([
-                { label: 'Original', value: 'original', description: 'Show original lyrics', default: true },
-                { label: 'Spanish', value: 'es', emoji: '🇪🇸', description: 'Traducir al español' },
-                { label: 'French', value: 'fr', emoji: '🇫🇷', description: 'Traduire en français' },
-                { label: 'German', value: 'de', emoji: '🇩🇪', description: 'Auf Deutsch übersetzen' },
-                { label: 'Italian', value: 'it', emoji: '🇮🇹', description: 'Traduci in italiano' },
-                { label: 'Portuguese', value: 'pt', emoji: '🇵🇹', description: 'Traduzir para português' },
-                { label: 'Russian', value: 'ru', emoji: '🇷🇺', description: 'Перевести на русский' },
-                { label: 'Japanese', value: 'ja', emoji: '🇯🇵', description: '日本語に翻訳' },
-                { label: 'Korean', value: 'ko', emoji: '🇰🇷', description: '한국어로 번역' },
-                { label: 'Chinese', value: 'zh', emoji: '🇨🇳', description: '翻译成中文' },
-                { label: 'Hindi', value: 'hi', emoji: '🇮🇳', description: 'हिंदी में अनुवाद करें' },
-                { label: 'Arabic', value: 'ar', emoji: '🇸🇦', description: 'ترجمة إلى العربية' }
+                { label: 'Original',    value: 'original', description: 'Show original lyrics', default: true },
+                { label: 'Spanish',     value: 'es', description: 'Traducir al español' },
+                { label: 'French',      value: 'fr', description: 'Traduire en français' },
+                { label: 'German',      value: 'de', description: 'Auf Deutsch übersetzen' },
+                { label: 'Italian',     value: 'it', description: 'Traduci in italiano' },
+                { label: 'Portuguese',  value: 'pt', description: 'Traduzir para português' },
+                { label: 'Russian',     value: 'ru', description: 'Перевести на русский' },
+                { label: 'Japanese',    value: 'ja', description: '日本語に翻訳' },
+                { label: 'Korean',      value: 'ko', description: '한국어로 번역' },
+                { label: 'Chinese',     value: 'zh', description: '翻译成中文' },
+                { label: 'Hindi',       value: 'hi', description: 'हिंदी में अनुवाद करें' },
+                { label: 'Arabic',      value: 'ar', description: 'ترجمة إلى العربية' }
             ]);
 
         const selectRow = new ActionRowBuilder().addComponents(languageSelect);

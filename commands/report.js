@@ -9,7 +9,7 @@ module.exports = {
         // Create professional modal for bug report
         const modal = new ModalBuilder()
             .setCustomId('bug_report_modal')
-            .setTitle('🐛 Bug Report');
+            .setTitle('Bug Report');
 
         // Bug title input
         const titleInput = new TextInputBuilder()
