@@ -34,12 +34,12 @@ Nexus is a feature-rich Discord music bot built on **discord.js v14** and **Poru
 - Skip, back, forward, rewind, replay, skipto, move, shuffle, clear
 
 ### Audio Filters
-16 real-time audio filters via Lavalink equalizer and timescale:
+17 real-time audio filters via Lavalink equalizer and timescale:
 
 | Filter | Effect |
 |--------|--------|
 | Nightcore | Higher pitch + faster tempo |
-| Vaporwave | Slowed + dreamy |
+| Vaporwave | Slowed + dreamy low-pitch |
 | Bass Boost | Enhanced low-frequency EQ |
 | 8D Audio | 360° rotation effect |
 | Karaoke | Vocal reduction |
@@ -54,6 +54,7 @@ Nexus is a feature-rich Discord music bot built on **discord.js v14** and **Poru
 | Radio | AM radio frequency range |
 | Pop | Balanced pop EQ |
 | Soft | Reduced high frequencies |
+| HiFi Surround | Headphone-optimized stereo + presence boost |
 
 ### Queue System
 - Paginated queue viewer (5 tracks per page) with track thumbnails
@@ -91,7 +92,7 @@ Nexus is a feature-rich Discord music bot built on **discord.js v14** and **Poru
 - `/dj setup`, `/dj restrict`, `/dj reset`, `/dj info`
 
 ### System & Reliability
-- **Multi-node Lavalink** — supports multiple nodes defined in `lavalink.yml`, with automatic failover and exponential backoff reconnection
+- **Multi-node Lavalink** — supports multiple nodes defined in `config.yml`, with automatic failover and exponential backoff reconnection
 - **Node selector** — automatically routes players to the best available node
 - **Crash recovery** — logs crashes to `data/crash-logs/`, tracks crash count, prevents restart loops (max 5 crashes/hour)
 - **Health monitor** — checks Discord and Lavalink health every 60 seconds, auto-reconnects dead nodes
@@ -107,11 +108,12 @@ nexus/
 ├── index.js                  # Bot entry point — client, Lavalink, events, interactions
 ├── main.js                   # Combined launcher — starts Lavalink then the bot
 ├── config.yml                # ★ Single config file — tokens, nodes, emojis, prefix shortcuts
+├── config.example.yml        # Template — copy to config.yml and fill in credentials
 ├── config.js                 # Config loader — reads config.yml and exports structured object
 ├── badwords.txt              # Word list for AutoMod import
 ├── emojis.json               # Auto-generated from config.yml on startup (do not edit manually)
 │
-├── commands/                 # Slash command handlers (65 commands)
+├── commands/                 # Slash command handlers (66 commands)
 ├── prefixCommands/           # Prefix command handlers (22 commands)
 ├── events/                   # Discord event listeners
 │   ├── prefixCommands.js     # Prefix message handler
@@ -124,8 +126,8 @@ nexus/
 │   └── buttonCollectorHelper.js
 │
 ├── helpers/                  # Utility modules
-│   ├── audioConstants.js     # Audio filter constants
-│   ├── audioQuality.js       # Audio quality settings
+│   ├── audioConstants.js     # EQ presets — HiFi, surround, bass, nightcore, etc.
+│   ├── audioQuality.js       # Audio quality settings and filter helpers
 │   ├── automodData.js        # AutoMod keyword storage
 │   ├── badwordsWatcher.js    # Live badwords.txt file watcher
 │   ├── colorHelper.js        # Hex color utilities
@@ -153,7 +155,7 @@ nexus/
 ├── database/                 # SQLite via Sequelize
 │   ├── sequelize.js          # Database connection
 │   ├── BaseModel.js          # Base model class
-│   ├── nexus.db              # SQLite database file
+│   ├── nexus.db              # SQLite database file (gitignored)
 │   └── models/
 │       ├── Favorite.js       # User favorites
 │       ├── Playlist.js       # User playlists
@@ -161,12 +163,7 @@ nexus/
 │       ├── NoPrefix.js       # No-prefix guild settings
 │       └── index.js          # Model loader
 │
-├── utils/
-│   ├── logger.js             # Console logger
-│   ├── permissions.js        # Permission utilities
-│   └── validation.js         # Input validation
-│
-└── data/                     # Runtime data (auto-generated)
+└── data/                     # Runtime data (auto-generated, gitignored)
     ├── automod/              # Per-guild AutoMod keyword data
     ├── enqueue/              # Persistent queue files
     ├── queue/                # Active queue snapshots
@@ -261,12 +258,12 @@ Slash commands are registered automatically on startup. No separate deploy step 
 |----------|----------|
 | Playback | `/play`, `/pause`, `/resume`, `/stop`, `/skip`, `/skipto`, `/back`, `/forward`, `/backward`, `/replay`, `/loop`, `/volume`, `/nowplaying`, `/grab` |
 | Queue | `/queue`, `/shuffle`, `/clear`, `/move`, `/remove`, `/autoplay` |
-| Filters | `/filter`, `/bassboost`, `/nightcore`, `/8d`, `/chipmunk`, `/deep`, `/slowed`, `/tremolo`, `/vibrato`, `/vibration`, `/resetfilter`, `/audiofix` |
+| Filters | `/filter`, `/bassboost`, `/nightcore`, `/8d`, `/chipmunk`, `/deep`, `/slowed`, `/vaporwave`, `/tremolo`, `/vibrato`, `/vibration`, `/resetfilter`, `/audiofix`, `/audiosettings` |
 | Search | `/search`, `/searchalbum`, `/searchartist`, `/searchplaylist` |
 | Favorites | `/favorite-add`, `/favorite-list`, `/favorite-play`, `/favorite-remove` |
 | Playlists | `/playlist create`, `/playlist save`, `/playlist load`, `/playlist append`, `/playlist list`, `/playlist delete`, `/playlist rename`, `/playlist share`, `/playlist import` |
 | Spotify | `/spotify login`, `/spotify logout`, `/spotify playlists` |
-| Connection | `/connect`, `/disconnect`, `/movebot` |
+| Connection | `/connect`, `/disconnect`, `/movebot`, `/switchaudionode` |
 | DJ & Admin | `/dj setup`, `/dj restrict`, `/dj reset`, `/dj info`, `/restrictcommand` |
 | AutoMod | `/automod` — full control panel |
 | Info | `/help`, `/about`, `/ping`, `/lyrics` |
@@ -335,39 +332,54 @@ Slash commands are registered automatically on startup. No separate deploy step 
 
 ## Console Output
 
-The bot logs all startup events and runtime activity with color-coded output:
+The bot logs all startup events and runtime activity with timestamped, color-coded output:
 
 ```
-  NEXUS v2.0
-  High-Quality Music Bot
+──────────────────────────────────────────────────────────────────
+│                                                                │
+│    ♪  NEXUS MUSIC   v2.0                                      │
+│    High-Quality Discord Music Bot                             │
+│                                                                │
+──────────────────────────────────────────────────────────────────
 
-  → Loading commands...
-  ✓ Commands loaded (65)
-  → Loading events...
-  ✓ Events loaded (2)
-  → Connecting database...
-  ✓ Database initialized
-  • Lavalink nodes (3)
-  → Initializing music system...
-  ✓ Logged in as Nexus#1234
-  ✓ Music player ready
-  ✓ Node selector active
-  ✓ Queues restored (2)
-  ✓ Lavalink connected (Node 1 US)
-  ✓ Commands synced (65)
-  • Serving 42 servers
-  ✓ Status rotation active
-  ✓ Health monitor active
-  ✓ AutoMod watcher active
+  ── INITIALIZING ────────────────────────────────────────────────
 
-  ♪ Ready | Music system online
+  12:30:01 ◌  Loading commands...
+  12:30:01 ✔  Commands loaded  (66)
+  12:30:01 ◌  Loading events...
+  12:30:01 ✔  Events loaded  (2)
+  12:30:01 ✔  Database initialized
+
+  ── BOOT SEQUENCE ───────────────────────────────────────────────
+
+  12:30:02 ✔  Logged in as Nexus#1234
+  12:30:02 ✔  Music player ready
+  12:30:02 ✔  Node selector active
+  12:30:02 ℹ  No queues to restore
+  12:30:02 ✔  Lavalink connected  (Node 1 US)
+  12:30:03 ✔  Commands synced  (66 registered)
+  12:30:03 ✔  Health monitor active
+  12:30:03 ✔  AutoMod watcher active
+
+  ── STATUS ──────────────────────────────────────────────────────
+
+  12:30:03    Bot                   Nexus#1234
+  12:30:03    Servers               42
+  12:30:03    Commands              66
+  12:30:03    Nodes                 3
+  12:30:03    Platform              Node.js v20.11.0
+  12:30:03    Memory                48.3 MB
+
+  ────────────────────────────────────────────────────────────────
+  │  ✔  NEXUS IS ONLINE  — All systems operational              │
+  ────────────────────────────────────────────────────────────────
 ```
 
 ---
 
 ## Security
 
-- **Never commit `.env`** — it contains your bot token and API keys. The `.gitignore` excludes it by default.
+- **Never commit `config.yml`** — it contains your bot token and API keys. The `.gitignore` excludes it by default. Use `config.example.yml` as the template.
 - `database/nexus.db` contains user data (favorites, playlists) — keep it private.
 - `data/spotify/` contains linked Spotify account metadata — also gitignored.
 - The crash recovery system caps restarts at 5 per hour to prevent infinite loops.
