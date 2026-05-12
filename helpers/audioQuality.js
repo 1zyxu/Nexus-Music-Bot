@@ -1,55 +1,20 @@
 /**
- * Audio Quality Configuration
- * Studio-grade audio settings for maximum quality output
+ * Audio Quality Configuration v3.0
+ * Studio-grade audio settings — real mastering EQ, not flat
+ * All presets sourced from helpers/audioConstants.js
  */
 
-/**
- * FLAT EQ PRESET - Zero Clipping Guarantee
- * No gain boost = No audio cutting/clipping
- * Pure, clean audio from source
- */
-const ULTIMATE_PREMIUM_EQ_2025 = [
-    { band: 0,  gain: 0.00 },
-    { band: 1,  gain: 0.00 },
-    { band: 2,  gain: 0.00 },
-    { band: 3,  gain: 0.00 },
-    { band: 4,  gain: 0.00 },
-    { band: 5,  gain: 0.00 },
-    { band: 6,  gain: 0.00 },
-    { band: 7,  gain: 0.00 },
-    { band: 8,  gain: 0.00 },
-    { band: 9,  gain: 0.00 },
-    { band: 10, gain: 0.00 },
-    { band: 11, gain: 0.00 },
-    { band: 12, gain: 0.00 },
-    { band: 13, gain: 0.00 },
-    { band: 14, gain: 0.00 }
-];
+const {
+    PREMIUM_STUDIO_EQ,
+    HIFI_EQ,
+    HEADPHONE_SURROUND_EQ,
+    AUDIO_MODES
+} = require('./audioConstants');
 
-/**
- * FLAT EQ PRESET – Zero Clipping
- * No boost = No audio cutting
- */
-const GOD_TIER_PREMIUM_EQ = [
-    { band: 0,  gain: 0.00 },
-    { band: 1,  gain: 0.00 },
-    { band: 2,  gain: 0.00 },
-    { band: 3,  gain: 0.00 },
-    { band: 4,  gain: 0.00 },
-    { band: 5,  gain: 0.00 },
-    { band: 6,  gain: 0.00 },
-    { band: 7,  gain: 0.00 },
-    { band: 8,  gain: 0.00 },
-    { band: 9,  gain: 0.00 },
-    { band: 10, gain: 0.00 },
-    { band: 11, gain: 0.00 },
-    { band: 12, gain: 0.00 },
-    { band: 13, gain: 0.00 },
-    { band: 14, gain: 0.00 }
-];
-
-// Legacy preset for compatibility
-const PREMIUM_EQ_PRESET = GOD_TIER_PREMIUM_EQ;
+// Legacy aliases for backward compatibility
+const ULTIMATE_PREMIUM_EQ_2025 = PREMIUM_STUDIO_EQ;
+const GOD_TIER_PREMIUM_EQ = PREMIUM_STUDIO_EQ;
+const PREMIUM_EQ_PRESET = PREMIUM_STUDIO_EQ;
 
 /**
  * Audio Quality Specifications - Optimized for Discord (No Clipping)
@@ -95,7 +60,7 @@ async function applyUltimatePremiumAudio(player, options = {}) {
     if (!player?.filters) return false;
     
     const { 
-        maxVolume = 150 // Safe maximum volume
+        maxVolume = 200
     } = options;
     
     try {
@@ -104,9 +69,13 @@ async function applyUltimatePremiumAudio(player, options = {}) {
             await player.filters.clearFilters();
         }
         
-        // Apply premium EQ for full, professional sound
+        // Apply the player's selected audio mode EQ (default: Studio Reference)
+        const activeMode = player._audioMode || 'studio';
+        const modeData = AUDIO_MODES[activeMode];
+        const eq = modeData ? modeData.eq : PREMIUM_STUDIO_EQ;
+        
         if (typeof player.filters.setEqualizer === 'function') {
-            player.filters.setEqualizer(ULTIMATE_PREMIUM_EQ_2025);
+            player.filters.setEqualizer(eq);
         }
         
         // Ensure normal playback speed
@@ -123,7 +92,7 @@ async function applyUltimatePremiumAudio(player, options = {}) {
         const savedVolume = loadVolume(player.guildId);
         
         if (!savedVolume) {
-            player.setVolume(100); // Default to 100% for optimal quality
+            player.setVolume(100);
         } else if (savedVolume > maxVolume) {
             player.setVolume(maxVolume);
             console.log(`\x1b[33m[AUDIO]\x1b[0m Volume capped at ${maxVolume}%`);
@@ -133,7 +102,7 @@ async function applyUltimatePremiumAudio(player, options = {}) {
         
         // Apply filters
         await player.filters.updateFilters();
-        console.log('\x1b[35m[AUDIO]\x1b[0m Premium audio profile applied - Full, professional sound');
+        console.log(`\x1b[35m[AUDIO]\x1b[0m ${modeData?.label || 'Studio Reference'} audio profile applied`);
         return true;
     } catch (err) {
         console.error('\x1b[31m[AUDIO]\x1b[0m Failed to apply:', err.message);
@@ -274,16 +243,19 @@ function getAudioQualityInfo() {
     return {
         ...AUDIO_SPECS,
         eqBands: PREMIUM_EQ_PRESET.length,
-        description: 'Studio-Grade Audio Quality',
+        description: 'Professional Studio-Grade Audio v3.0',
         features: [
-            '320kbps bitrate',
+            '320kbps bitrate (Opus)',
             '48kHz sample rate',
-            'Stereo output',
-            'Opus codec',
-            '15-band premium EQ',
-            'Enhanced bass response',
-            'Crystal-clear vocals',
-            'Extended high frequency'
+            'True stereo output',
+            '15-band mastering EQ',
+            'Headphone surround sound',
+            '7 voice mod presets',
+            '5 audio quality modes',
+            '4 surround sound profiles',
+            'Extended high-frequency (16kHz)',
+            'Deep sub-bass extension (25Hz)',
+            'Anti-clipping volume protection'
         ]
     };
 }

@@ -104,11 +104,15 @@ module.exports = {
                     ]);
                 }
                 
+                // Clear conflicting states
+                player._voiceMod = 'none';
+                player._surroundProfile = 'none';
+                
                 await player.filters.updateFilters();
                 
                 const container = new ContainerBuilder()
                     .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`🎙️ **Deep Voice Enabled**\n\nLow-pitched, powerful sound with enhanced bass.`)
+                        new TextDisplayBuilder().setContent(`**Deep Voice Enabled**\n\nLow-pitched, powerful sound with enhanced bass.`)
                     );
                 return interaction.editReply({ 
                     components: [container], 

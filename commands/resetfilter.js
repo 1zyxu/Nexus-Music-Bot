@@ -1,11 +1,12 @@
 const { SlashCommandBuilder, ContainerBuilder, TextDisplayBuilder, MessageFlags } = require('discord.js');
 const { customFilter } = require('poru');
 const emojis = require('../emojis.json');
+const { PREMIUM_STUDIO_EQ, AUDIO_MODES } = require('../helpers/audioConstants');
 
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('resetfilter')
-        .setDescription('Remove all audio effects and return to normal sound'),
+        .setDescription('Remove all audio effects and restore studio-quality sound'),
     
     async execute(interaction) {
         const { client, member, guild } = interaction;
@@ -38,27 +39,40 @@ module.exports = {
                 player.filters = new customFilter(player);
             }
 
-            // Clear all filters immediately
+            // 1. Clear all Lavalink filters
             player.filters.clearFilters();
             
-            // Reset individual filters safely
+            // 2. Explicitly reset each filter type with proper default values
             if (typeof player.filters.setEqualizer === 'function') {
-                player.filters.setEqualizer([]);
+                player.filters.setEqualizer(PREMIUM_STUDIO_EQ);
             }
             if (typeof player.filters.setTimescale === 'function') {
-                player.filters.setTimescale({});
+                player.filters.setTimescale({ speed: 1.0, pitch: 1.0, rate: 1.0 });
             }
             if (typeof player.filters.setRotation === 'function') {
-                player.filters.setRotation({});
+                player.filters.setRotation({ rotationHz: 0.0 });
             }
             if (typeof player.filters.setTremolo === 'function') {
-                player.filters.setTremolo({});
+                player.filters.setTremolo({ frequency: 0, depth: 0 });
             }
             if (typeof player.filters.setVibrato === 'function') {
-                player.filters.setVibrato({});
+                player.filters.setVibrato({ frequency: 0, depth: 0 });
+            }
+            if (typeof player.filters.setChannelMix === 'function') {
+                player.filters.setChannelMix({
+                    leftToLeft: 1.0, leftToRight: 0.0,
+                    rightToLeft: 0.0, rightToRight: 1.0
+                });
             }
             
             await player.filters.updateFilters();
+
+            // 3. Reset ALL tracked audio state
+            player._activeFilters = {};
+            player._voiceMod = 'none';
+            player._surroundProfile = 'none';
+            player._audioMode = 'studio';
+
         } catch (error) {
             console.error('Reset filter error:', error);
             const container = new ContainerBuilder()
@@ -73,7 +87,11 @@ module.exports = {
 
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(`${emojis.success} **Audio Filters Cleared!**\n\nAll effects have been removed. Music is now playing with normal audio quality.`)
+                new TextDisplayBuilder().setContent(
+                    `${emojis.success} **All Audio Effects Cleared!**\n\n` +
+                    `All filters, voice mods, surround sound, and EQ effects have been removed.\n` +
+                    `Restored to **Studio Reference** audio quality.`
+                )
             );
         
         await interaction.reply({

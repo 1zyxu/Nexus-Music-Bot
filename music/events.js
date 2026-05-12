@@ -20,10 +20,12 @@ function setupMusicEvents(client) {
             track.info.platform = 'spotify';
         }
         
-        // Premium audio quality enhancements - Zero-lag optimization
-        // Apply filters asynchronously after track starts to prevent blocking
+        // ── Professional Audio Engine v3.0 ─────────────────────────
+        // Apply studio-grade audio enhancement asynchronously (zero-lag)
         setImmediate(() => {
             try {
+                const { PREMIUM_STUDIO_EQ, AUDIO_MODES, SURROUND_PROFILES, VOICE_MOD_PRESETS } = require('../helpers/audioConstants');
+
                 // Initialize customFilter if not already initialized
                 if (!(player.filters instanceof customFilter)) {
                     player.filters = new customFilter(player);
@@ -33,66 +35,71 @@ function setupMusicEvents(client) {
                 if (!player.volume || player.volume === 0) {
                     const { loadVolume } = require('../helpers/volumeManager');
                     const savedVolume = loadVolume(player.guildId);
-                    // Cap at 100% to prevent clipping
-                    const volumeToSet = Math.min(savedVolume || 100, 100);
+                    const volumeToSet = Math.min(savedVolume || 100, 200);
                     player.setVolume(volumeToSet);
                     console.log(`[Audio] Volume set to ${volumeToSet}% for guild ${player.guildId}`);
-                } else if (player.volume > 100) {
-                    // Reduce volume if too high
-                    player.setVolume(100);
-                    console.log(`[Audio] Volume reduced to 100% to prevent clipping`);
                 } else {
                     console.log(`[Audio] Current volume: ${player.volume}%`);
                 }
                 
-                // Check if user has active custom filters
+                // Check if user has active custom filters / voice mods / surround
                 const hasUserFilters = player._activeFilters && Object.keys(player._activeFilters).some(key => player._activeFilters[key]);
+                const hasVoiceMod = player._voiceMod && player._voiceMod !== 'none';
+                const hasSurround = player._surroundProfile && player._surroundProfile !== 'none';
                 
-                // Only apply clean audio if no user filters are active
-                if (!hasUserFilters && player.filters) {
-                    // Apply FLAT EQ to prevent clipping (no gain boost)
-                    if (typeof player.filters.setEqualizer === 'function') {
-                        player.filters.setEqualizer([
-                            { band: 0,  gain: 0.00 },
-                            { band: 1,  gain: 0.00 },
-                            { band: 2,  gain: 0.00 },
-                            { band: 3,  gain: 0.00 },
-                            { band: 4,  gain: 0.00 },
-                            { band: 5,  gain: 0.00 },
-                            { band: 6,  gain: 0.00 },
-                            { band: 7,  gain: 0.00 },
-                            { band: 8,  gain: 0.00 },
-                            { band: 9,  gain: 0.00 },
-                            { band: 10, gain: 0.00 },
-                            { band: 11, gain: 0.00 },
-                            { band: 12, gain: 0.00 },
-                            { band: 13, gain: 0.00 },
-                            { band: 14, gain: 0.00 }
-                        ]);
-                    }
-                    
-                    // Apply filters asynchronously - completely non-blocking
-                    if (typeof player.filters.updateFilters === 'function') {
-                        player.filters.updateFilters().catch((e) => console.error('[Audio] Filter update error:', e.message));
+                // Reapply voice mod if active
+                if (hasVoiceMod) {
+                    const preset = VOICE_MOD_PRESETS[player._voiceMod];
+                    if (preset) {
+                        if (preset.timescale && typeof player.filters.setTimescale === 'function') player.filters.setTimescale(preset.timescale);
+                        if (preset.vibrato && typeof player.filters.setVibrato === 'function') player.filters.setVibrato(preset.vibrato);
+                        if (preset.tremolo && typeof player.filters.setTremolo === 'function') player.filters.setTremolo(preset.tremolo);
+                        if (preset.eq && typeof player.filters.setEqualizer === 'function') player.filters.setEqualizer(preset.eq);
+                        player.filters.updateFilters().catch((e) => console.error('[Audio] Voice mod reapply error:', e.message));
+                        return; // Voice mod includes its own EQ
                     }
                 }
-                
-                // Reapply user filters if they exist
+
+                // Reapply surround if active
+                if (hasSurround) {
+                    const profile = SURROUND_PROFILES[player._surroundProfile];
+                    if (profile) {
+                        if (typeof player.filters.setChannelMix === 'function') player.filters.setChannelMix(profile.channelMix);
+                        if (typeof player.filters.setRotation === 'function') player.filters.setRotation(profile.rotation);
+                        if (typeof player.filters.setEqualizer === 'function') player.filters.setEqualizer(profile.eq);
+                        player.filters.updateFilters().catch((e) => console.error('[Audio] Surround reapply error:', e.message));
+                        return; // Surround includes its own EQ
+                    }
+                }
+
+                // Reapply legacy user filters if they exist
                 if (hasUserFilters && player._activeFilters) {
-                    if (player._activeFilters.nightcore) player.filters.setNightcore(true);
-                    if (player._activeFilters.bassboost) player.filters.setBassboost(true);
-                    if (player._activeFilters['8d']) player.filters.set8D(true);
-                    if (player._activeFilters.slowed) player.filters.setSlowmode(true);
-                    if (player._activeFilters.tremolo) player.filters.setTremolo(true);
-                    if (player._activeFilters.vibrato) player.filters.setVibrato(true);
-                    if (player._activeFilters.vaporwave) player.filters.setVaporwave(true);
-                    if (player._activeFilters.karaoke) player.filters.setKaraoke(true);
-                    
-                    // Apply user filters asynchronously - completely non-blocking
-                    player.filters.updateFilters().catch((e) => console.error('[Audio] User filter update error:', e.message));
+                    if (player._activeFilters.nightcore && typeof player.filters.setNightcore === 'function') player.filters.setNightcore(true);
+                    if (player._activeFilters.bassboost && typeof player.filters.setBassboost === 'function') player.filters.setBassboost(true);
+                    if (player._activeFilters['8d'] && typeof player.filters.set8D === 'function') player.filters.set8D(true);
+                    if (player._activeFilters.slowed && typeof player.filters.setSlowmode === 'function') player.filters.setSlowmode(true);
+                    if (player._activeFilters.tremolo && typeof player.filters.setTremolo === 'function') player.filters.setTremolo(true);
+                    if (player._activeFilters.vibrato && typeof player.filters.setVibrato === 'function') player.filters.setVibrato(true);
+                    if (player._activeFilters.vaporwave && typeof player.filters.setVaporwave === 'function') player.filters.setVaporwave(true);
+                    if (player._activeFilters.karaoke && typeof player.filters.setKaraoke === 'function') player.filters.setKaraoke(true);
+                    player.filters.updateFilters().catch((e) => console.error('[Audio] User filter reapply error:', e.message));
+                    return;
                 }
+
+                // No active effects — apply the selected audio mode EQ (default: Studio Reference)
+                const activeMode = player._audioMode || 'studio';
+                const modeData = AUDIO_MODES[activeMode];
+                const eqToApply = modeData ? modeData.eq : PREMIUM_STUDIO_EQ;
+
+                if (typeof player.filters.setEqualizer === 'function') {
+                    player.filters.setEqualizer(eqToApply);
+                }
+                if (typeof player.filters.updateFilters === 'function') {
+                    player.filters.updateFilters().catch((e) => console.error('[Audio] EQ apply error:', e.message));
+                }
+                console.log(`[Audio] ${modeData?.label || 'Studio Reference'} EQ applied for guild ${player.guildId}`);
             } catch (error) {
-                console.error('[Audio] Premium audio setup error:', error.message);
+                console.error('[Audio] Professional audio setup error:', error.message);
             }
         });
         

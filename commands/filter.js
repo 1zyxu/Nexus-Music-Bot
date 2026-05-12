@@ -394,6 +394,14 @@ module.exports = {
             if (applied) {
                 await player.filters.updateFilters();
                 
+                // Track this filter in _activeFilters so it persists across tracks
+                if (!player._activeFilters) player._activeFilters = {};
+                player._activeFilters[filterId] = true;
+                
+                // Clear conflicting audio states
+                player._voiceMod = 'none';
+                player._surroundProfile = 'none';
+                
                 // Get filter description
                 const filterDescriptions = {
                     nightcore: 'Higher pitch and faster tempo',

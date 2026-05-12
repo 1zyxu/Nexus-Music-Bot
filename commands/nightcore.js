@@ -89,15 +89,21 @@ module.exports = {
                     player.filters.setEqualizer(NIGHTCORE_EQ);
                 }
                 
-                // Validate and set volume
-                const volumeValidation = validateVolume(VOLUME_LIMITS.NIGHTCORE);
-                player.setVolume(volumeValidation.volume);
+                // Only cap volume if above safe limit
+                const currentVol = player.volume || 100;
+                if (currentVol > VOLUME_LIMITS.NIGHTCORE) {
+                    player.setVolume(VOLUME_LIMITS.NIGHTCORE);
+                }
+                
+                // Clear conflicting audio states
+                player._voiceMod = 'none';
+                player._surroundProfile = 'none';
                 
                 await player.filters.updateFilters();
                 
                 const container = new ContainerBuilder()
                     .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`${emojis.nightcore} **Nightcore Enabled**\n\nHigher pitch and faster tempo applied. Volume set to ${volumeValidation.volume}%.`)
+                        new TextDisplayBuilder().setContent(`${emojis.nightcore} **Nightcore Enabled**\n\nHigher pitch and faster tempo applied.\n\n-# Volume: ${player.volume}%`)
                     );
                 return interaction.editReply({ 
                     components: [container], 

@@ -98,11 +98,15 @@ module.exports = {
                     ]);
                 }
                 
+                // Clear conflicting states
+                player._voiceMod = 'none';
+                player._surroundProfile = 'none';
+                
                 await player.filters.updateFilters();
                 
                 const container = new ContainerBuilder()
                     .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`🌊 **Vaporwave Enabled**\n\nSlowed down with dreamy, nostalgic vibes.`)
+                        new TextDisplayBuilder().setContent(`**Vaporwave Enabled**\n\nSlowed down with dreamy, nostalgic vibes.`)
                     );
                 return interaction.editReply({ 
                     components: [container], 

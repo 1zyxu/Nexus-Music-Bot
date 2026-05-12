@@ -321,7 +321,7 @@ Slash commands are registered automatically on startup. No separate deploy step 
                            │
               ┌────────────┴────────────┐
               │                         │
-     ┌────────▼────────┐     ┌─────────▼────────┐
+     ┌────────▼────────┐     ┌──────────▼───────┐
      │   SQLite (DB)   │     │   JSON (data/)   │
      │                 │     │                  │
      │  Favorites      │     │  Queues          │
@@ -377,22 +377,6 @@ The bot logs all startup events and runtime activity with color-coded output:
 ## License
 
 [MIT](LICENSE)
-
----
-
-## Extra Audio Quality (Client-Side)
-
-The bot already delivers clean, uncompressed audio through Lavalink. If you want to push Discord's voice quality even further on the **listener side**, these tools patch Discord's client to enable higher bitrate stereo output:
-
-| Tool | Platform | Link |
-|------|----------|------|
-| LOOF-sys Voice Patcher | Windows | [GitHub](https://github.com/LOOF-sys/Discord-Voice-Patcher) |
-| ProdHallow Stereo Patcher | Windows / macOS / Linux | [GitHub](https://github.com/ProdHallow/Discord-Stereo-Windows-MacOS-Linux) |
-| Stereo Vencord Plugin | Vencord mod | [GitHub](https://github.com/1luvkeezy/stereo-vencord) |
-| DiscordStereoPatcher Swift App | macOS | [Codeberg](https://codeberg.org/DiscordStereoPatcher/DiscordStereoPatcher-macOS-SwiftApp) |
-| Video Tutorial (Voice Patcher) | — | [YouTube](https://www.youtube.com/watch?v=0UJ0Gn4EtRo) |
-
-> These are client-side patches and are independent of the bot. Each listener installs them on their own machine.
 
 ---
 

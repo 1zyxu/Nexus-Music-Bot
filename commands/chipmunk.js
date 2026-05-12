@@ -83,16 +83,36 @@ module.exports = {
                     player.filters.setTimescale({ speed: 1.5, pitch: 1.5, rate: 1.0 });
                 }
                 
-                // Use flat EQ to prevent clipping
+                // Chipmunk-specific EQ: cut sub-bass (inaudible at high pitch), gentle mids
                 if (typeof player.filters.setEqualizer === 'function') {
-                    player.filters.setEqualizer(PREMIUM_STUDIO_EQ);
+                    player.filters.setEqualizer([
+                        { band: 0,  gain: -0.08 },
+                        { band: 1,  gain: -0.06 },
+                        { band: 2,  gain: -0.02 },
+                        { band: 3,  gain:  0.00 },
+                        { band: 4,  gain:  0.02 },
+                        { band: 5,  gain:  0.03 },
+                        { band: 6,  gain:  0.03 },
+                        { band: 7,  gain:  0.04 },
+                        { band: 8,  gain:  0.04 },
+                        { band: 9,  gain:  0.03 },
+                        { band: 10, gain:  0.02 },
+                        { band: 11, gain:  0.01 },
+                        { band: 12, gain:  0.00 },
+                        { band: 13, gain: -0.02 },
+                        { band: 14, gain: -0.04 }
+                    ]);
                 }
+                
+                // Clear conflicting states
+                player._voiceMod = 'none';
+                player._surroundProfile = 'none';
                 
                 await player.filters.updateFilters();
                 
                 const container = new ContainerBuilder()
                     .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`🐿️ **Chipmunk Voice Enabled**\n\nHigh-pitched, fast playback for a fun effect!`)
+                        new TextDisplayBuilder().setContent(`**Chipmunk Voice Enabled**\n\nHigh-pitched, fast playback for a fun effect!`)
                     );
                 return interaction.editReply({ 
                     components: [container], 

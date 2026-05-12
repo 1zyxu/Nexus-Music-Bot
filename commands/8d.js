@@ -92,15 +92,21 @@ module.exports = {
                     player.filters.setEqualizer(PREMIUM_STUDIO_EQ);
                 }
                 
-                // Validate and set volume
-                const volumeValidation = validateVolume(VOLUME_LIMITS.EIGHT_D);
-                player.setVolume(volumeValidation.volume);
+                // Only cap volume if above safe limit
+                const currentVol = player.volume || 100;
+                if (currentVol > VOLUME_LIMITS.EIGHT_D) {
+                    player.setVolume(VOLUME_LIMITS.EIGHT_D);
+                }
+                
+                // Clear conflicting audio states
+                player._surroundProfile = 'none';
+                player._voiceMod = 'none';
                 
                 await player.filters.updateFilters();
                 
                 const container = new ContainerBuilder()
                     .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`${emojis.eightD} **8D Audio Enabled**\n\n360° surround sound effect applied. Volume set to ${volumeValidation.volume}%.`)
+                        new TextDisplayBuilder().setContent(`${emojis.eightD} **8D Audio Enabled**\n\n360° surround sound effect applied. Best with headphones.\n\n-# Volume: ${player.volume}%`)
                     );
                 return interaction.editReply({ 
                     components: [container], 

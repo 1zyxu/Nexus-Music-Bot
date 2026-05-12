@@ -96,20 +96,42 @@ module.exports = {
                     });
                 }
                 
-                // Use flat EQ to prevent clipping
+                // Gentle warm EQ for slowed — slight bass warmth, no aggressive boosts
                 if (typeof player.filters.setEqualizer === 'function') {
-                    player.filters.setEqualizer(PREMIUM_STUDIO_EQ);
+                    player.filters.setEqualizer([
+                        { band: 0,  gain:  0.03 },
+                        { band: 1,  gain:  0.04 },
+                        { band: 2,  gain:  0.03 },
+                        { band: 3,  gain:  0.02 },
+                        { band: 4,  gain:  0.00 },
+                        { band: 5,  gain:  0.00 },
+                        { band: 6,  gain:  0.00 },
+                        { band: 7,  gain:  0.01 },
+                        { band: 8,  gain:  0.02 },
+                        { band: 9,  gain:  0.03 },
+                        { band: 10, gain:  0.03 },
+                        { band: 11, gain:  0.02 },
+                        { band: 12, gain:  0.02 },
+                        { band: 13, gain:  0.01 },
+                        { band: 14, gain:  0.01 }
+                    ]);
                 }
                 
-                // Validate and set volume
-                const volumeValidation = validateVolume(VOLUME_LIMITS.SLOWED);
-                player.setVolume(volumeValidation.volume);
+                // Only cap volume if above safe limit
+                const currentVol = player.volume || 100;
+                if (currentVol > VOLUME_LIMITS.SLOWED) {
+                    player.setVolume(VOLUME_LIMITS.SLOWED);
+                }
+                
+                // Clear conflicting states
+                player._voiceMod = 'none';
+                player._surroundProfile = 'none';
                 
                 await player.filters.updateFilters();
                 
                 const container = new ContainerBuilder()
                     .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`${emojis.moon} **Slowed + Reverb Enabled**\n\nRelaxed tempo with atmospheric reverb. Volume set to ${volumeValidation.volume}%.`)
+                        new TextDisplayBuilder().setContent(`**Slowed + Reverb Enabled**\n\nRelaxed tempo with atmospheric reverb.\n\n-# Volume: ${player.volume}%`)
                     );
                 return interaction.editReply({ 
                     components: [container], 

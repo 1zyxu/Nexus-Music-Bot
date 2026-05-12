@@ -86,15 +86,21 @@ module.exports = {
                 // DO NOT apply low-pass filter - it causes audio muffling and cutting
                 // The EQ boost is sufficient for bass enhancement
                 
-                // Validate and set volume
-                const volumeValidation = validateVolume(VOLUME_LIMITS.BASS_BOOST);
-                player.setVolume(volumeValidation.volume);
+                // Only cap volume if above safe limit for bass boost (prevent clipping)
+                const currentVol = player.volume || 100;
+                if (currentVol > VOLUME_LIMITS.BASS_BOOST) {
+                    player.setVolume(VOLUME_LIMITS.BASS_BOOST);
+                }
+                
+                // Clear conflicting audio states
+                player._voiceMod = 'none';
+                player._surroundProfile = 'none';
                 
                 await player.filters.updateFilters();
                 
                 const container = new ContainerBuilder()
                     .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`${emojis.bassboost} **Bass Boost Enabled**\n\nEnhanced low-frequency response for powerful bass. Volume set to ${volumeValidation.volume}%.`)
+                        new TextDisplayBuilder().setContent(`${emojis.bassboost} **Bass Boost Enabled**\n\nEnhanced low-frequency response for powerful bass. Volume: ${player.volume}%.`)
                     );
                 return interaction.editReply({ 
                     components: [container], 
