@@ -1,4 +1,4 @@
-const { SlashCommandBuilder, ContainerBuilder, TextDisplayBuilder, SeparatorBuilder, SeparatorSpacingSize, ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags } = require('discord.js');
+const { SlashCommandBuilder, ContainerBuilder, TextDisplayBuilder, SeparatorBuilder, SeparatorSpacingSize, MessageFlags } = require('discord.js');
 const emojis = require('../emojis.json');
 
 module.exports = {
@@ -76,27 +76,11 @@ module.exports = {
                     new TextDisplayBuilder().setContent(
                         `### ${emojis.connection} Want even higher quality?\n\n` +
                         `The bot already streams at maximum Lavalink quality. For **extra stereo clarity on your end**, patch your Discord client:\n\n` +
-                        `${emojis.dots} **Windows** — [LOOF-sys Voice Patcher](https://github.com/LOOF-sys/Discord-Voice-Patcher)\n` +
-                        `${emojis.dots} **Windows / macOS / Linux** — [ProdHallow Stereo Patcher](https://github.com/ProdHallow/Discord-Stereo-Windows-MacOS-Linux)\n` +
-                        `${emojis.dots} **Vencord mod** — [Stereo Plugin](https://github.com/1luvkeezy/stereo-vencord)\n` +
-                        `${emojis.dots} **macOS Swift App** — [DiscordStereoPatcher](https://codeberg.org/DiscordStereoPatcher/DiscordStereoPatcher-macOS-SwiftApp)\n\n` +
+                        `${emojis.dots} **Windows** — LOOF-sys Voice Patcher\n` +
+                        `${emojis.dots} **Windows / macOS / Linux** — ProdHallow Stereo Patcher\n` +
+                        `${emojis.dots} **Vencord mod** — Stereo Plugin\n` +
+                        `${emojis.dots} **macOS Swift App** — DiscordStereoPatcher\n\n` +
                         `-# These are client-side patches. Each listener installs on their own machine.`
-                    )
-                )
-                .addActionRowComponents(
-                    new ActionRowBuilder().addComponents(
-                        new ButtonBuilder()
-                            .setLabel('Video Tutorial')
-                            .setURL('https://www.youtube.com/watch?v=0UJ0Gn4EtRo')
-                            .setStyle(ButtonStyle.Link),
-                        new ButtonBuilder()
-                            .setLabel('Stereo Patcher')
-                            .setURL('https://github.com/ProdHallow/Discord-Stereo-Windows-MacOS-Linux')
-                            .setStyle(ButtonStyle.Link),
-                        new ButtonBuilder()
-                            .setLabel('Vencord Plugin')
-                            .setURL('https://github.com/1luvkeezy/stereo-vencord')
-                            .setStyle(ButtonStyle.Link)
                     )
                 );
             

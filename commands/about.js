@@ -73,10 +73,10 @@ module.exports = {
       new TextDisplayBuilder().setContent(
         `### ${emojis.connection} Extra Voice Quality\n\n` +
         `Nexus streams at maximum Lavalink quality. For **extra stereo clarity on your end**, patch your Discord client:\n\n` +
-        `> ${emojis.dots} **Windows** — [LOOF-sys Voice Patcher](https://github.com/LOOF-sys/Discord-Voice-Patcher)\n` +
-        `> ${emojis.dots} **Win / macOS / Linux** — [ProdHallow Stereo Patcher](https://github.com/ProdHallow/Discord-Stereo-Windows-MacOS-Linux)\n` +
-        `> ${emojis.dots} **Vencord mod** — [Stereo Plugin](https://github.com/1luvkeezy/stereo-vencord)\n` +
-        `> ${emojis.dots} **macOS** — [Swift App](https://codeberg.org/DiscordStereoPatcher/DiscordStereoPatcher-macOS-SwiftApp)\n\n` +
+        `> ${emojis.dots} **Windows** — LOOF-sys Voice Patcher\n` +
+        `> ${emojis.dots} **Win / macOS / Linux** — ProdHallow Stereo Patcher\n` +
+        `> ${emojis.dots} **Vencord mod** — Stereo Plugin\n` +
+        `> ${emojis.dots} **macOS** — DiscordStereoPatcher Swift App\n\n` +
         `-# Client-side patches — each listener installs on their own machine.`
       )
     );
@@ -94,10 +94,6 @@ module.exports = {
         new ButtonBuilder()
           .setURL(`https://discord.gg/atomicindia`)
           .setLabel(`Support Server`)
-          .setStyle(ButtonStyle.Link),
-        new ButtonBuilder()
-          .setURL('https://www.youtube.com/watch?v=0UJ0Gn4EtRo')
-          .setLabel('Voice Tutorial')
           .setStyle(ButtonStyle.Link)
       )
     );
