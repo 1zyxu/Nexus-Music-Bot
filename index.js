@@ -72,57 +72,106 @@ if (config.EMOJIS && Object.keys(config.EMOJIS).length > 0) {
 
 
 const colors = {
-    CYAN: '\x1b[96m',
-    PURPLE: '\x1b[95m',
-    PINK: '\x1b[38;5;213m',
-    MAGENTA: '\x1b[35m',
-    BLUE: '\x1b[94m',
+    CYAN:        '\x1b[96m',
+    PURPLE:      '\x1b[95m',
+    PINK:        '\x1b[38;5;213m',
+    MAGENTA:     '\x1b[35m',
+    BLUE:        '\x1b[94m',
     BRIGHT_BLUE: '\x1b[38;5;39m',
-    GREEN: '\x1b[92m',
-    YELLOW: '\x1b[93m',
-    RED: '\x1b[91m',
-    WHITE: '\x1b[97m',
-    GRAY: '\x1b[90m',
-    BOLD: '\x1b[1m',
-    DIM: '\x1b[2m',
-    RESET: '\x1b[0m',
-    BG_PURPLE: '\x1b[48;5;55m',
-    BG_BLUE: '\x1b[48;5;17m'
+    GREEN:       '\x1b[92m',
+    YELLOW:      '\x1b[93m',
+    RED:         '\x1b[91m',
+    WHITE:       '\x1b[97m',
+    GRAY:        '\x1b[90m',
+    BOLD:        '\x1b[1m',
+    DIM:         '\x1b[2m',
+    RESET:       '\x1b[0m',
+    BG_PURPLE:   '\x1b[48;5;55m',
+    BG_BLUE:     '\x1b[48;5;17m'
 };
 
+// ── Professional Logger ───────────────────────────────────────────
+const W = 60; // box width (inner)
+
+function ts() {
+    const d = new Date();
+    const h = String(d.getHours()).padStart(2, '0');
+    const m = String(d.getMinutes()).padStart(2, '0');
+    const s = String(d.getSeconds()).padStart(2, '0');
+    return `${colors.GRAY}${h}:${m}:${s}${colors.RESET}`;
+}
+
+function pad(str, len) {
+    // strip ANSI codes for length calculation
+    const plain = str.replace(/\x1b\[[0-9;]*m/g, '');
+    const diff = len - plain.length;
+    return str + ' '.repeat(Math.max(0, diff));
+}
 
 function printHeader() {
     console.clear();
+    const line  = `${colors.PINK}${'─'.repeat(W + 4)}${colors.RESET}`;
+    const empty = `${colors.PINK}│${colors.RESET}${' '.repeat(W + 2)}${colors.PINK}│${colors.RESET}`;
+
     console.log();
-    console.log(`  ${colors.BOLD}${colors.PINK}NEXUS${colors.RESET} ${colors.GRAY}v2.0${colors.RESET}`);
-    console.log(`  ${colors.GRAY}High-Quality Music Bot${colors.RESET}`);
+    console.log(line);
+    console.log(empty);
+
+    const title   = `${colors.BOLD}${colors.PINK}  ♪  NEXUS MUSIC${colors.RESET}`;
+    const version = `${colors.GRAY}v2.0  ${colors.RESET}`;
+    const inner   = `${title}   ${version}`;
+    console.log(`${colors.PINK}│${colors.RESET}  ${pad(inner, W)}${colors.PINK}│${colors.RESET}`);
+
+    const sub   = `${colors.GRAY}  High-Quality Discord Music Bot${colors.RESET}`;
+    console.log(`${colors.PINK}│${colors.RESET}  ${pad(sub, W)}${colors.PINK}│${colors.RESET}`);
+
+    console.log(empty);
+    console.log(line);
     console.log();
+}
+
+function printSection(label) {
+    console.log();
+    console.log(`  ${colors.BOLD}${colors.GRAY}── ${label.toUpperCase()} ${'─'.repeat(Math.max(0, W - label.length - 4))}${colors.RESET}`);
 }
 
 function printLoading(message) {
-    console.log(`  ${colors.GRAY}→${colors.RESET} ${message}...`);
+    console.log(`  ${colors.GRAY}${ts()} ${colors.YELLOW}◌${colors.RESET}  ${colors.WHITE}${message}${colors.RESET}${colors.GRAY}...${colors.RESET}`);
 }
 
 function printSuccess(message) {
-    console.log(`  ${colors.PINK}✓${colors.RESET} ${message}`);
+    console.log(`  ${colors.GRAY}${ts()} ${colors.GREEN}✔${colors.RESET}  ${message}`);
 }
 
 function printError(message) {
-    console.log(`  ${colors.RED}✗${colors.RESET} ${message}`);
+    console.log(`  ${colors.GRAY}${ts()} ${colors.RED}✖${colors.RESET}  ${colors.RED}${message}${colors.RESET}`);
 }
 
 function printInfo(message) {
-    console.log(`  ${colors.CYAN}•${colors.RESET} ${message}`);
+    console.log(`  ${colors.GRAY}${ts()} ${colors.CYAN}ℹ${colors.RESET}  ${colors.GRAY}${message}${colors.RESET}`);
+}
+
+function printWarn(message) {
+    console.log(`  ${colors.GRAY}${ts()} ${colors.YELLOW}⚠${colors.RESET}  ${colors.YELLOW}${message}${colors.RESET}`);
+}
+
+function printRow(label, value, valueColor = colors.WHITE) {
+    const lbl = `${colors.GRAY}${label.padEnd(22)}${colors.RESET}`;
+    console.log(`  ${colors.GRAY}${ts()}${colors.RESET}    ${lbl}${valueColor}${value}${colors.RESET}`);
 }
 
 function printSystemReady() {
     console.log();
-    console.log(`  ${colors.BOLD}${colors.PINK}♪${colors.RESET} ${colors.BOLD}Ready${colors.RESET} ${colors.GRAY}| Music system online${colors.RESET}`);
+    const line = `${colors.GREEN}${'─'.repeat(W + 4)}${colors.RESET}`;
+    console.log(`  ${line}`);
+    console.log(`  ${colors.GREEN}│${colors.RESET}  ${colors.BOLD}${colors.GREEN}✔  NEXUS IS ONLINE${colors.RESET}  ${colors.GRAY}— All systems operational${colors.RESET}  ${colors.GREEN}│${colors.RESET}`);
+    console.log(`  ${line}`);
     console.log();
 }
 
 
 printHeader();
+printSection('initializing');
 
 // Initialize crash recovery system
 const { logCrash, cleanupOldLogs, getLastCrash } = require('./helpers/crashRecovery');
@@ -411,6 +460,7 @@ client.poru.on('playerDestroy', (player) => {
 
 client.once('clientReady', async () => {
     printSuccess(`Logged in as ${colors.PINK}${client.user.tag}${colors.RESET}`);
+    printSection('boot sequence');
     
     printLoading('Starting music player');
     try {
@@ -446,7 +496,6 @@ client.once('clientReady', async () => {
                 const guild = client.guilds.cache.get(guildId);
                 
                 if (!guild) {
-                    // Guild not found, delete old queue file
                     fs.unlinkSync(path.join(queueDir, file));
                     continue;
                 }
@@ -454,19 +503,15 @@ client.once('clientReady', async () => {
                 const queueData = loadQueue(guildId);
                 if (!queueData || !queueData.voiceChannel) continue;
                 
-                // Check if bot is still in voice channel
                 const voiceChannel = guild.channels.cache.get(queueData.voiceChannel);
                 if (!voiceChannel) continue;
                 
-                // Check if there are members in the voice channel
                 const members = voiceChannel.members.filter(m => !m.user.bot);
                 if (members.size === 0) {
-                    // No members, delete queue
                     fs.unlinkSync(path.join(queueDir, file));
                     continue;
                 }
                 
-                // Restore player
                 try {
                     const player = client.poru.createConnection({
                         guildId: guildId,
@@ -475,47 +520,41 @@ client.once('clientReady', async () => {
                         deaf: true,
                     });
                     
-                    // Restore settings
                     player.setVolume(queueData.volume || 100);
                     player.setLoop(queueData.loop || 'NONE');
                     player.autoplayEnabled = queueData.autoplayEnabled || false;
                     
-                    // Restore queue
                     for (const trackData of queueData.queue) {
                         const resolved = await client.poru.resolve({
                             query: trackData.uri,
                             requester: { id: trackData.requester?.id, username: trackData.requester?.username }
                         });
-                        
                         if (resolved && resolved.tracks && resolved.tracks.length > 0) {
                             player.queue.add(resolved.tracks[0]);
                         }
                     }
                     
-                    // Restore current track if exists
                     if (queueData.currentTrack) {
                         const resolved = await client.poru.resolve({
                             query: queueData.currentTrack.uri,
                             requester: { id: queueData.currentTrack.requester?.id, username: queueData.currentTrack.requester?.username }
                         });
-                        
                         if (resolved && resolved.tracks && resolved.tracks.length > 0) {
                             player.queue.unshift(resolved.tracks[0]);
                         }
                     }
                     
-                    // Start playing
                     if (player.queue.length > 0) {
                         player.play();
                         restoredCount++;
                     }
                 } catch (err) {
-                    console.error(`Failed to restore queue for ${guildId}:`, err.message);
+                    printError(`Queue restore failed for ${guildId}: ${err.message}`);
                 }
             }
             
             if (restoredCount > 0) {
-                printSuccess(`Queues restored ${colors.GRAY}(${restoredCount})${colors.RESET}`);
+                printSuccess(`Queues restored  ${colors.GRAY}(${restoredCount} sessions)${colors.RESET}`);
             } else {
                 printInfo('No queues to restore');
             }
@@ -526,69 +565,48 @@ client.once('clientReady', async () => {
 
     printLoading('Connecting to Lavalink');
     try {
-        
         const node = await Promise.race([
             lavaLinkPromise,
             new Promise((_, reject) => 
                 setTimeout(() => reject(new Error('Connection timeout')), 10000)
             )
         ]);
-        printSuccess(`Lavalink connected ${colors.GRAY}(${node.name})${colors.RESET}`);
+        printSuccess(`Lavalink connected  ${colors.GRAY}(${node.name})${colors.RESET}`);
     } catch (error) {
         printError(`LavaLink connection failed: ${error.message}`);
     }
 
-    printLoading('Syncing commands');
+    printLoading('Syncing slash commands');
     try {
         await registerCommands();
-        printSuccess(`Commands synced ${colors.GRAY}(${client.commands.size})${colors.RESET}`);
+        printSuccess(`Commands synced  ${colors.GRAY}(${client.commands.size} registered)${colors.RESET}`);
     } catch (error) {
         printError(`Failed to register commands: ${error.message}`);
     }
 
-    printInfo(`Serving ${colors.PINK}${client.guilds.cache.size}${colors.RESET} servers`);
-    
-    // Set bot status to DND and rotate custom status
-    const statuses = [
-        'Made by love',
-        'For you.',
-        'Nexus Prime'
-    ];
-    
+    // Status rotation
+    const statuses = ['Made by love', 'For you.', 'Nexus Prime'];
     let currentStatusIndex = 0;
-    
     const updateStatus = () => {
         const { ActivityType } = require('discord.js');
         client.user.setPresence({
             status: 'dnd',
-            activities: [{
-                name: statuses[currentStatusIndex],
-                type: ActivityType.Custom,
-                state: statuses[currentStatusIndex]
-            }]
+            activities: [{ name: statuses[currentStatusIndex], type: ActivityType.Custom, state: statuses[currentStatusIndex] }]
         });
-        
         currentStatusIndex = (currentStatusIndex + 1) % statuses.length;
     };
-    
-    // Store the default status rotation function for music events
     client.defaultStatusRotation = updateStatus;
-    
-    // Set initial status
     updateStatus();
-    
-    // Rotate status every 5 seconds
     setInterval(updateStatus, 5000);
-    
     printSuccess('Status rotation active');
-    
-    // Start health monitoring
+
+    // Health monitor
     printLoading('Starting health monitor');
     const { startHealthMonitoring } = require('./helpers/healthCheck');
-    startHealthMonitoring(client, 60000); // Check every minute
+    startHealthMonitoring(client, 60000);
     printSuccess('Health monitor active');
-    
-    // Initialize badwords.txt file watcher for live AutoMod updates
+
+    // AutoMod watcher
     printLoading('Starting AutoMod watcher');
     try {
         initBadwordsWatcher(client);
@@ -596,9 +614,9 @@ client.once('clientReady', async () => {
     } catch (error) {
         printError(`AutoMod watcher failed: ${error.message}`);
     }
-    
-    // Clean up old queue files on startup
-    printLoading('Cleaning old queue files');
+
+    // Queue cleanup
+    printLoading('Cleaning stale queue files');
     try {
         const { cleanupOldQueues } = require('./helpers/queuePersistence');
         cleanupOldQueues();
@@ -606,23 +624,30 @@ client.once('clientReady', async () => {
     } catch (error) {
         printError(`Queue cleanup failed: ${error.message}`);
     }
-    
-    // Schedule daily cleanup at midnight
+
+    // Schedule daily cleanup
     const scheduleCleanup = () => {
         const now = new Date();
         const tomorrow = new Date(now);
         tomorrow.setDate(tomorrow.getDate() + 1);
         tomorrow.setHours(0, 0, 0, 0);
-        const timeUntilMidnight = tomorrow - now;
-        
         setTimeout(() => {
             const { cleanupOldQueues } = require('./helpers/queuePersistence');
             cleanupOldQueues();
-            scheduleCleanup(); // Schedule next cleanup
-        }, timeUntilMidnight);
+            scheduleCleanup();
+        }, tomorrow - now);
     };
     scheduleCleanup();
-    
+
+    // ── Status summary ────────────────────────────────────────────
+    printSection('status');
+    printRow('Bot',        client.user.tag,                          colors.PINK);
+    printRow('Servers',    String(client.guilds.cache.size),         colors.WHITE);
+    printRow('Commands',   String(client.commands.size),             colors.WHITE);
+    printRow('Nodes',      String(nodes.length),                     colors.WHITE);
+    printRow('Platform',   `Node.js ${process.version}`,             colors.GRAY);
+    printRow('Memory',     `${(process.memoryUsage().heapUsed / 1024 / 1024).toFixed(1)} MB`, colors.GRAY);
+
     printSystemReady();
 });
 
@@ -967,47 +992,35 @@ process.on('uncaughtException', (error, origin) => {
 
 // Graceful shutdown handler
 async function gracefulShutdown(signal) {
-    console.log(`\n${colors.YELLOW}⚠${colors.RESET}  Received ${signal}, shutting down gracefully...`);
+    console.log();
+    printWarn(`Received ${signal} — shutting down gracefully`);
     
     try {
-        // Save all active queues
         const { saveAllQueues } = require('./helpers/queuePersistence');
         saveAllQueues(client);
         printSuccess('Queues saved');
-    } catch (e) {
-        printError('Failed to save queues');
-    }
+    } catch (e) { printError('Failed to save queues'); }
     
     try {
-        // Stop health monitoring
         const { stopHealthMonitoring } = require('./helpers/healthCheck');
         stopHealthMonitoring(client);
     } catch (e) {}
     
     try {
-        // Destroy all players
         if (client.poru && client.poru.players) {
-            const players = Array.from(client.poru.players.values());
-            for (const player of players) {
-                try {
-                    player.destroy();
-                } catch (e) {}
+            for (const player of client.poru.players.values()) {
+                try { player.destroy(); } catch (e) {}
             }
             printSuccess('Players destroyed');
         }
-    } catch (e) {
-        printError('Failed to destroy players');
-    }
+    } catch (e) { printError('Failed to destroy players'); }
     
     try {
-        // Disconnect from Discord
         client.destroy();
         printSuccess('Discord disconnected');
-    } catch (e) {
-        printError('Failed to disconnect from Discord');
-    }
+    } catch (e) { printError('Failed to disconnect from Discord'); }
     
-    console.log(`${colors.GREEN}✓${colors.RESET} Shutdown complete`);
+    console.log();
     process.exit(0);
 }
 
