@@ -1,10 +1,30 @@
 const { SlashCommandBuilder, ContainerBuilder, TextDisplayBuilder, SeparatorBuilder, SeparatorSpacingSize, MessageFlags } = require('discord.js');
 const emojis = require('../emojis.json');
 
+// High-frequency stereo EQ — complements Discord stereo patchers
+// Boosts presence (2.5–10kHz) and air (16kHz) for clarity without clipping
+const STEREO_HQ_EQ = [
+    { band: 0,  gain:  0.00 },  // 25 Hz   — flat
+    { band: 1,  gain:  0.00 },  // 40 Hz   — flat
+    { band: 2,  gain:  0.00 },  // 63 Hz   — flat
+    { band: 3,  gain:  0.00 },  // 100 Hz  — flat
+    { band: 4,  gain:  0.00 },  // 160 Hz  — flat
+    { band: 5,  gain:  0.00 },  // 250 Hz  — flat
+    { band: 6,  gain:  0.00 },  // 400 Hz  — flat
+    { band: 7,  gain:  0.00 },  // 630 Hz  — flat
+    { band: 8,  gain:  0.02 },  // 1 kHz   — slight presence lift
+    { band: 9,  gain:  0.04 },  // 1.6 kHz — presence
+    { band: 10, gain:  0.06 },  // 2.5 kHz — upper presence
+    { band: 11, gain:  0.06 },  // 4 kHz   — clarity
+    { band: 12, gain:  0.05 },  // 6.3 kHz — air
+    { band: 13, gain:  0.04 },  // 10 kHz  — air
+    { band: 14, gain:  0.03 },  // 16 kHz  — brilliance
+];
+
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('audiofix')
-        .setDescription('Fix audio quality issues and reset to clean sound'),
+        .setDescription('Fix audio and apply high-frequency stereo enhancement'),
     
     async execute(interaction) {
         const { member, guild } = interaction;
@@ -35,52 +55,51 @@ module.exports = {
         await interaction.deferReply();
 
         try {
-            // Clear all filters
+            // 1. Clear all existing filters
             if (player.filters && typeof player.filters.clearFilters === 'function') {
                 await player.filters.clearFilters();
             }
-            
-            // Apply FLAT EQ — zero gain, zero clipping
+
+            // 2. Apply high-frequency stereo EQ
             if (player.filters && typeof player.filters.setEqualizer === 'function') {
-                player.filters.setEqualizer(Array.from({ length: 15 }, (_, i) => ({ band: i, gain: 0.00 })));
+                player.filters.setEqualizer(STEREO_HQ_EQ);
             }
 
-            // Reset timescale to normal
+            // 3. Reset timescale — normal speed/pitch
             if (player.filters && typeof player.filters.setTimescale === 'function') {
                 player.filters.setTimescale({ speed: 1.0, pitch: 1.0, rate: 1.0 });
             }
-            
+
+            // 4. Apply true stereo channel mix — no cross-talk, full L/R separation
+            if (player.filters && typeof player.filters.setChannelMix === 'function') {
+                player.filters.setChannelMix({
+                    leftToLeft:   1.0,
+                    leftToRight:  0.0,
+                    rightToLeft:  0.0,
+                    rightToRight: 1.0,
+                });
+            }
+
+            // 5. Push all filter changes to Lavalink
             if (player.filters && typeof player.filters.updateFilters === 'function') {
                 await player.filters.updateFilters();
             }
-            
-            // Reset volume to safe level
+
+            // 6. Safe volume
             if (player.volume > 100) player.setVolume(100);
-            
-            // Clear active filters tracking
+
+            // 7. Clear active filter tracking so filters don't get wiped on next track
             player._activeFilters = {};
-            
+
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(
-                        `${emojis.success} **Audio Fixed!**\n\n` +
-                        `${emojis.dots} All filters cleared\n` +
-                        `${emojis.dots} EQ reset to flat (no clipping)\n` +
+                        `${emojis.success} **Audio Enhanced!**\n\n` +
+                        `${emojis.dots} High-frequency EQ applied (1kHz – 16kHz boost)\n` +
+                        `${emojis.dots} True stereo channel mix — full L/R separation\n` +
                         `${emojis.dots} Timescale normalized\n` +
                         `${emojis.dots} Volume: \`${player.volume}%\`\n\n` +
-                        `-# Clean, uncompressed audio restored.`
-                    )
-                )
-                .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(
-                        `### ${emojis.connection} Want even higher quality?\n\n` +
-                        `The bot already streams at maximum Lavalink quality. For **extra stereo clarity on your end**, patch your Discord client:\n\n` +
-                        `${emojis.dots} **Windows** — LOOF-sys Voice Patcher\n` +
-                        `${emojis.dots} **Windows / macOS / Linux** — ProdHallow Stereo Patcher\n` +
-                        `${emojis.dots} **Vencord mod** — Stereo Plugin\n` +
-                        `${emojis.dots} **macOS Swift App** — DiscordStereoPatcher\n\n` +
-                        `-# These are client-side patches. Each listener installs on their own machine.`
+                        `-# Optimized for filterless true stereo — maximum clarity and presence.`
                     )
                 );
             
@@ -93,7 +112,7 @@ module.exports = {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(
-                        `${emojis.error} **Failed to fix audio**\n\n` +
+                        `${emojis.error} **Failed to apply audio enhancement**\n\n` +
                         `-# Error: ${error.message}`
                     )
                 );
