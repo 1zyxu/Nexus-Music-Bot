@@ -60,9 +60,10 @@ module.exports = {
                 await player.filters.clearFilters();
             }
 
-            // 2. Apply high-frequency stereo EQ
+            // 2. Apply high-frequency stereo EQ — send only non-zero bands dynamically
             if (player.filters && typeof player.filters.setEqualizer === 'function') {
-                player.filters.setEqualizer(STEREO_HQ_EQ);
+                const eq = STEREO_HQ_EQ.filter(b => b.gain !== 0);
+                player.filters.setEqualizer(eq);
             }
 
             // 3. Reset timescale — normal speed/pitch
