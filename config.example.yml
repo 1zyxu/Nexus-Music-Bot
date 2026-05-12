@@ -137,12 +137,6 @@ emojis:
   progress_bar:   "▬"
   dots:           "- "
 
-  # Misc
-  lightbulb:      "💡"
-  connected:      "🟢"
-  filters:        "🎛️"
-  connection:     "🔗"
-
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 #  PREFIX COMMANDS
