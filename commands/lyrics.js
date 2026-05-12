@@ -275,9 +275,9 @@ module.exports = {
         // Create language selector
         const languageSelect = new StringSelectMenuBuilder()
             .setCustomId('lyrics_translate')
-            .setPlaceholder('🌐 Translate Lyrics')
+            .setPlaceholder('Translate Lyrics')
             .addOptions([
-                { label: 'Original', value: 'original', emoji: '🎵', description: 'Show original lyrics', default: true },
+                { label: 'Original', value: 'original', description: 'Show original lyrics', default: true },
                 { label: 'Spanish', value: 'es', emoji: '🇪🇸', description: 'Traducir al español' },
                 { label: 'French', value: 'fr', emoji: '🇫🇷', description: 'Traduire en français' },
                 { label: 'German', value: 'de', emoji: '🇩🇪', description: 'Auf Deutsch übersetzen' },
@@ -334,7 +334,7 @@ module.exports = {
                 new TextDisplayBuilder().setContent(
                     `## ${emojis.lyrics} Live Lyrics\n\n` +
                     `**${embedArtist}** - **${embedTitle}**\n\n` +
-                    `-# ${hasSyncedLyrics ? '🎵 Synced lyrics available • Live highlighting enabled' : '📝 Static lyrics'}`
+                    `-# ${hasSyncedLyrics ? 'Synced lyrics available • Live highlighting enabled' : 'Static lyrics'}`
                 )
             );
 
@@ -392,7 +392,7 @@ module.exports = {
                             new TextDisplayBuilder().setContent(
                                 `## ${emojis.lyrics} Live Lyrics\n\n` +
                                 `**${player._lyricsData.artist}** - **${player._lyricsData.title}**\n\n` +
-                                `-# 🎵 Synced lyrics • Currently playing line is **bold**`
+                                `-# ${hasSyncedLyrics ? 'Synced lyrics • Currently playing line is **bold**' : 'Static lyrics'}`
                             )
                         );
 

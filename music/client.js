@@ -5,9 +5,9 @@ const cfg = require('../config');
 const isDebug = () => cfg.DEBUG === true;
 
 // Resolve nested emoji strings safely — emojis.json uses flat keys
-const networkEmoji  = '🌐';
-const checkEmoji    = '✅';
-const crossEmoji    = '❌';
+const networkEmoji  = '[NET]';
+const checkEmoji    = '[OK]';
+const crossEmoji    = '[ERR]';
 
 class PterodactylClient {
     constructor() {

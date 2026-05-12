@@ -82,7 +82,7 @@ module.exports = {
         }
         
         if (validation.volume > 130) {
-            responseText += `\n\n✨ **Premium Mode Active**\nAnti-clipping protection enabled for crystal-clear audio`;
+            responseText += `\n\n**Premium Mode Active**\nAnti-clipping protection enabled for crystal-clear audio`;
         }
         
         const container = new ContainerBuilder()

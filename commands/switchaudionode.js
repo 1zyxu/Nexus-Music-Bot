@@ -78,7 +78,7 @@ module.exports = {
             });
         }
 
-        let statsText = '## 🌐 Lavalink Node Statistics\n\n';
+        let statsText = '## Lavalink Node Statistics\n\n';
         
         for (const node of stats) {
             const isCurrent = currentNode && currentNode.name === node.name;

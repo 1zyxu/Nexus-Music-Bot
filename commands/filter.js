@@ -41,22 +41,22 @@ module.exports = {
         }
 
         const filterList = [
-            { id: 'nightcore', label: 'Nightcore', emoji: '⚡' },
-            { id: 'vaporwave', label: 'Vaporwave', emoji: '🌊' },
-            { id: 'bassboost', label: 'Bass Boost', emoji: '🔊' },
-            { id: 'eightD', label: '8D Audio', emoji: '🎧' },
-            { id: 'karaoke', label: 'Karaoke', emoji: '🎤' },
-            { id: 'vibrato', label: 'Vibrato', emoji: '〰️' },
-            { id: 'tremolo', label: 'Tremolo', emoji: '📳' },
-            { id: 'slowed', label: 'Slowed', emoji: '🌙' },
-            { id: 'chipmunk', label: 'Chipmunk', emoji: '🐿️' },
-            { id: 'deep', label: 'Deep Voice', emoji: '🎙️' },
-            { id: 'electronic', label: 'Electronic', emoji: '🎹' },
-            { id: 'rock', label: 'Rock', emoji: '🎸' },
-            { id: 'party', label: 'Party', emoji: '🎉' },
-            { id: 'radio', label: 'Radio', emoji: '📻' },
-            { id: 'pop', label: 'Pop', emoji: '🎵' },
-            { id: 'soft', label: 'Soft', emoji: '☁️' },
+            { id: 'nightcore',   label: 'Nightcore'   },
+            { id: 'vaporwave',   label: 'Vaporwave'   },
+            { id: 'bassboost',   label: 'Bass Boost'  },
+            { id: 'eightD',      label: '8D Audio'    },
+            { id: 'karaoke',     label: 'Karaoke'     },
+            { id: 'vibrato',     label: 'Vibrato'     },
+            { id: 'tremolo',     label: 'Tremolo'     },
+            { id: 'slowed',      label: 'Slowed'      },
+            { id: 'chipmunk',    label: 'Chipmunk'    },
+            { id: 'deep',        label: 'Deep Voice'  },
+            { id: 'electronic',  label: 'Electronic'  },
+            { id: 'rock',        label: 'Rock'        },
+            { id: 'party',       label: 'Party'       },
+            { id: 'radio',       label: 'Radio'       },
+            { id: 'pop',         label: 'Pop'         },
+            { id: 'soft',        label: 'Soft'        },
         ];
 
         const resetButton = new ButtonBuilder()
@@ -75,7 +75,7 @@ module.exports = {
             const filter = filterList[i];
             const btn = new ButtonBuilder()
                 .setCustomId(`filter_${filter.id}`)
-                .setLabel(`${filter.emoji} ${filter.label}`)
+                .setLabel(filter.label)
                 .setStyle(ButtonStyle.Secondary);
             if (i < 5) rows[0].addComponents(btn);
             else if (i < 10) rows[1].addComponents(btn);
@@ -423,7 +423,7 @@ module.exports = {
                 };
                 
                 const description = filterDescriptions[filterId] || 'Audio filter applied';
-                const filterEmoji = filterList.find(f => f.id === filterId)?.emoji || '🎵';
+                const filterEmoji = filterList.find(f => f.id === filterId)?.label || filterId;
                 
                 const container = new ContainerBuilder()
                     .addTextDisplayComponents(
