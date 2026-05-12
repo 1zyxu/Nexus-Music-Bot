@@ -1,8 +1,8 @@
 const { SlashCommandBuilder, ContainerBuilder, TextDisplayBuilder, SeparatorBuilder, SeparatorSpacingSize, MessageFlags } = require('discord.js');
 const emojis = require('../emojis.json');
 
-// High-frequency stereo EQ — complements Discord stereo patchers
-// Boosts presence (2.5–10kHz) and air (16kHz) for clarity without clipping
+// High-frequency stereo EQ — +6 dB equivalent on presence/air bands
+// Lavalink gain range: -0.25 to +1.0  |  +6 dB ≈ 0.25
 const STEREO_HQ_EQ = [
     { band: 0,  gain:  0.00 },  // 25 Hz   — flat
     { band: 1,  gain:  0.00 },  // 40 Hz   — flat
@@ -12,13 +12,13 @@ const STEREO_HQ_EQ = [
     { band: 5,  gain:  0.00 },  // 250 Hz  — flat
     { band: 6,  gain:  0.00 },  // 400 Hz  — flat
     { band: 7,  gain:  0.00 },  // 630 Hz  — flat
-    { band: 8,  gain:  0.02 },  // 1 kHz   — slight presence lift
-    { band: 9,  gain:  0.04 },  // 1.6 kHz — presence
-    { band: 10, gain:  0.06 },  // 2.5 kHz — upper presence
-    { band: 11, gain:  0.06 },  // 4 kHz   — clarity
-    { band: 12, gain:  0.05 },  // 6.3 kHz — air
-    { band: 13, gain:  0.04 },  // 10 kHz  — air
-    { band: 14, gain:  0.03 },  // 16 kHz  — brilliance
+    { band: 8,  gain:  0.10 },  // 1 kHz   — presence lift
+    { band: 9,  gain:  0.15 },  // 1.6 kHz — presence (+6 dB range)
+    { band: 10, gain:  0.20 },  // 2.5 kHz — upper presence
+    { band: 11, gain:  0.25 },  // 4 kHz   — clarity (+6 dB)
+    { band: 12, gain:  0.25 },  // 6.3 kHz — air (+6 dB)
+    { band: 13, gain:  0.25 },  // 10 kHz  — air (+6 dB)
+    { band: 14, gain:  0.20 },  // 16 kHz  — brilliance
 ];
 
 module.exports = {
