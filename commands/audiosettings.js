@@ -14,20 +14,20 @@ module.exports = {
         if (!member.voice.channel) {
             const c = new ContainerBuilder()
                 .addTextDisplayComponents(new TextDisplayBuilder().setContent(`${emojis.error} You need to be in a voice channel!`));
-            return interaction.reply({ components: [c], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+            return interaction.reply({ components: [c], flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
         }
 
         const player = client.poru.players.get(guild.id);
         if (!player || !player.isConnected) {
             const c = new ContainerBuilder()
                 .addTextDisplayComponents(new TextDisplayBuilder().setContent(`${emojis.error} No music is currently playing!`));
-            return interaction.reply({ components: [c], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+            return interaction.reply({ components: [c], flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
         }
 
         if (member.voice.channel.id !== player.voiceChannel) {
             const c = new ContainerBuilder()
                 .addTextDisplayComponents(new TextDisplayBuilder().setContent(`${emojis.error} You must be in the same voice channel as the bot!`));
-            return interaction.reply({ components: [c], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+            return interaction.reply({ components: [c], flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
         }
 
         if (!(player.filters instanceof customFilter)) {
@@ -119,7 +119,7 @@ module.exports = {
 
         await interaction.reply({
             components: [container, modeRow, surroundRow, voiceModRow, resetRow],
-            flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+            flags: MessageFlags.IsComponentsV2
         });
 
         // ── Collector ───────────────────────────────────────────────
@@ -154,7 +154,7 @@ module.exports = {
                         .addTextDisplayComponents(new TextDisplayBuilder().setContent(
                             `${emojis.success} **${mode.label} Applied**\n\n${mode.description}`
                         ));
-                    await i.reply({ components: [c], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+                    await i.reply({ components: [c], flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
                 }
 
                 // ── Surround Sound ──────────────────────────────────
@@ -176,7 +176,7 @@ module.exports = {
                             .addTextDisplayComponents(new TextDisplayBuilder().setContent(
                                 `${emojis.success} **Surround Sound Disabled**\n\nRestored to standard stereo output.`
                             ));
-                        await i.reply({ components: [c], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+                        await i.reply({ components: [c], flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
                     } else {
                         const profile = SURROUND_PROFILES[selected];
                         if (!profile) return i.reply({ content: 'Unknown profile', flags: MessageFlags.Ephemeral });
@@ -198,7 +198,7 @@ module.exports = {
                             .addTextDisplayComponents(new TextDisplayBuilder().setContent(
                                 `${emojis.success} **${profile.description.split('—')[0].trim()} Enabled**\n\n${profile.description}\n\n-# Best experienced with headphones for full spatial effect.`
                             ));
-                        await i.reply({ components: [c], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+                        await i.reply({ components: [c], flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
                     }
                 }
 
@@ -230,7 +230,7 @@ module.exports = {
                             .addTextDisplayComponents(new TextDisplayBuilder().setContent(
                                 `${emojis.success} **Voice Mod Disabled**\n\nRestored to normal audio processing.`
                             ));
-                        await i.reply({ components: [c], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+                        await i.reply({ components: [c], flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
                     } else {
                         const preset = VOICE_MOD_PRESETS[selected];
                         if (!preset) return i.reply({ content: 'Unknown voice mod', flags: MessageFlags.Ephemeral });
@@ -261,7 +261,7 @@ module.exports = {
                             .addTextDisplayComponents(new TextDisplayBuilder().setContent(
                                 `${emojis.success} **${selected.charAt(0).toUpperCase() + selected.slice(1)} Voice Mod Active**\n\n${preset.description}`
                             ));
-                        await i.reply({ components: [c], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+                        await i.reply({ components: [c], flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
                     }
                 }
 
@@ -294,14 +294,14 @@ module.exports = {
                         .addTextDisplayComponents(new TextDisplayBuilder().setContent(
                             `${emojis.success} **All Audio Settings Reset**\n\nRestored to Studio Reference quality.\nAll surround, voice mods, and filters cleared.`
                         ));
-                    await i.reply({ components: [c], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+                    await i.reply({ components: [c], flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
                 }
             } catch (error) {
                 console.error('Audio settings error:', error);
                 try {
                     const c = new ContainerBuilder()
                         .addTextDisplayComponents(new TextDisplayBuilder().setContent(`${emojis.error} Failed to apply setting: ${error.message}`));
-                    await i.reply({ components: [c], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+                    await i.reply({ components: [c], flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
                 } catch (e) {}
             }
         });

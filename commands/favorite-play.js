@@ -42,18 +42,18 @@ module.exports = {
                 .setDescription('Append the songs to the current queue')
                 .setRequired(false)
         ),
-    
+
     async autocomplete(interaction) {
         const userId = interaction.user.id;
         const focusedValue = interaction.options.getFocused();
-        
+
         try {
             const favorites = loadFavorites(userId);
-            
+
             if (!favorites || favorites.length === 0) {
                 return interaction.respond([]);
             }
-            
+
             const filteredChoices = favorites
                 .filter((fav) => fav.title.toLowerCase().includes(focusedValue.toLowerCase()))
                 .slice(0, 25)
@@ -61,17 +61,17 @@ module.exports = {
                     name: fav.title.length > 100 ? fav.title.slice(0, 97) + '...' : fav.title,
                     value: fav.identifier
                 }));
-            
+
             return interaction.respond(filteredChoices);
         } catch (error) {
             console.error('Favorite play autocomplete error:', error);
             return interaction.respond([]);
         }
     },
-    
+
     async execute(interaction) {
         const { client, member, guild, channel } = interaction;
-        
+
         if (!member.voice.channel) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
@@ -80,9 +80,9 @@ module.exports = {
                         `You need to be in a voice channel to play favorites.`
                     )
                 );
-            return interaction.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral 
+            return interaction.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
@@ -103,14 +103,14 @@ module.exports = {
                         `Use \`/favoriteadd\` to add songs to your favorites.`
                     )
                 );
-            return interaction.editReply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+            return interaction.editReply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
         let player = client.poru.players.get(guild.id);
-        
+
         if (player && !append) {
             player.queue.clear();
         }
@@ -141,7 +141,7 @@ module.exports = {
         // If specific song selected, play only that song
         if (songIdentifier) {
             const selectedFav = favorites.find(f => f.identifier === songIdentifier);
-            
+
             if (!selectedFav) {
                 const container = new ContainerBuilder()
                     .addTextDisplayComponents(
@@ -150,9 +150,9 @@ module.exports = {
                             `Could not find that song in your favorites.`
                         )
                     );
-                return interaction.editReply({ 
-                    components: [container], 
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+                return interaction.editReply({
+                    components: [container],
+                    flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
                 });
             }
 
@@ -160,12 +160,12 @@ module.exports = {
                 const poruTrack = await client.poru.resolve({ query: selectedFav.uri, requester: interaction.user });
                 if (poruTrack.tracks && poruTrack.tracks[0]) {
                     const track = poruTrack.tracks[0];
-                    
+
                     // Check queue space before adding
                     const { checkQueueSpace } = require('../helpers/queueManager');
                     const { saveQueue } = require('../helpers/queuePersistence');
                     const spaceCheck = checkQueueSpace(player, 1);
-                    
+
                     if (!spaceCheck.hasSpace) {
                         const container = new ContainerBuilder()
                             .addTextDisplayComponents(
@@ -176,14 +176,14 @@ module.exports = {
                                     `-# Please wait for some songs to finish or use \`/clear\` to clear the queue.`
                                 )
                             );
-                        return interaction.editReply({ 
-                            components: [container], 
-                            flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+                        return interaction.editReply({
+                            components: [container],
+                            flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
                         });
                     }
-                    
+
                     player.queue.add(track);
-                    
+
                     const wasPlaying = player.isPlaying;
                     if (!player.isPlaying && player.isConnected) player.play();
 
@@ -209,9 +209,9 @@ module.exports = {
                                 `Successfully loaded **${cleanTitle}** from your favorites.`
                             )
                         );
-                    await interaction.editReply({ 
-                        components: [ephemeralContainer], 
-                        flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+                    await interaction.editReply({
+                        components: [ephemeralContainer],
+                        flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
                     });
 
                     // Send non-ephemeral public message with user profile
@@ -219,12 +219,12 @@ module.exports = {
                     const section = new SectionBuilder()
                         .addTextDisplayComponents(
                             new TextDisplayBuilder().setContent(
-                                `### Track Added <a:like:1440594480922361886>\n\n` +
+                                `### Track Added 💜\n\n` +
                                 `**${cleanTitle}** by \`${cleanAuthor}\` added to queue.\n\n` +
                                 `-# Position \`#${queuePosition}\` • Duration: \`${formatDuration(track.info.length)}\` • By: \`${interaction.user.username}\``
                             )
                         );
-                    
+
                     // Add user profile picture on the right
                     const userAvatar = interaction.user.displayAvatarURL({ size: 256, extension: 'png' });
                     try {
@@ -236,12 +236,12 @@ module.exports = {
                     } catch (e) {
                         console.error('Failed to add thumbnail:', e);
                     }
-                    
+
                     publicContainer.addSectionComponents(section);
 
-                    return interaction.followUp({ 
-                        components: [publicContainer], 
-                        flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+                    return interaction.followUp({
+                        components: [publicContainer],
+                        flags: MessageFlags.IsComponentsV2
                     });
                 } else {
                     const container = new ContainerBuilder()
@@ -251,9 +251,9 @@ module.exports = {
                                 `Could not resolve the track from your favorites.`
                             )
                         );
-                    return interaction.editReply({ 
-                        components: [container], 
-                        flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+                    return interaction.editReply({
+                        components: [container],
+                        flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
                     });
                 }
             } catch (e) {
@@ -265,9 +265,9 @@ module.exports = {
                             `An error occurred while loading the track.`
                         )
                     );
-                return interaction.editReply({ 
-                    components: [container], 
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+                return interaction.editReply({
+                    components: [container],
+                    flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
                 });
             }
         }
@@ -276,7 +276,7 @@ module.exports = {
         let added = 0;
         const { checkQueueSpace } = require('../helpers/queueManager');
         const { saveQueue } = require('../helpers/queuePersistence');
-        
+
         for (const fav of favorites) {
             try {
                 // Check queue space before adding
@@ -284,7 +284,7 @@ module.exports = {
                 if (!spaceCheck.hasSpace) {
                     break; // Stop adding if queue is full
                 }
-                
+
                 const poruTrack = await client.poru.resolve({ query: fav.uri, requester: interaction.user });
                 if (poruTrack.tracks && poruTrack.tracks[0]) {
                     player.queue.add(poruTrack.tracks[0]);
@@ -297,7 +297,7 @@ module.exports = {
 
         const wasPlaying = player.isPlaying;
         if (!player.isPlaying && player.isConnected) player.play();
-        
+
         // Save queue data using unified system
         saveQueue(guild.id, player);
 
@@ -310,7 +310,7 @@ module.exports = {
 
         // Calculate total duration
         const totalDuration = favorites.reduce((sum, f) => sum + (f.length || 0), 0);
-        
+
         // Send ephemeral confirmation
         const ephemeralContainer = new ContainerBuilder()
             .addTextDisplayComponents(
@@ -319,22 +319,22 @@ module.exports = {
                     `Successfully ${append ? 'added' : 'loaded'} \`${added}\` tracks from your favorites.`
                 )
             );
-        await interaction.editReply({ 
-            components: [ephemeralContainer], 
-            flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+        await interaction.editReply({
+            components: [ephemeralContainer],
+            flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
         });
-        
+
         // Send non-ephemeral public message with user profile
         const publicContainer = new ContainerBuilder();
         const section = new SectionBuilder()
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
-                    `### Playlist Added <a:like:1440594480922361886>\n\n` +
+                    `### Playlist Added 💜\n\n` +
                     `**Favorites** with \`${added}\` tracks added to queue.\n\n` +
                     `-# Total Duration: \`${formatDuration(totalDuration)}\` • By: \`${interaction.user.username}\``
                 )
             );
-        
+
         // Add user profile picture on the right
         const userAvatar = interaction.user.displayAvatarURL({ size: 256, extension: 'png' });
         try {
@@ -346,13 +346,12 @@ module.exports = {
         } catch (e) {
             console.error('Failed to add thumbnail:', e);
         }
-        
+
         publicContainer.addSectionComponents(section);
-        
-        return interaction.followUp({ 
-            components: [publicContainer], 
-            flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+
+        return interaction.followUp({
+            components: [publicContainer],
+            flags: MessageFlags.IsComponentsV2
         });
     },
 };
-

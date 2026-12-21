@@ -19,7 +19,7 @@ module.exports = {
                 .setDescription('The new name for the playlist')
                 .setRequired(true)
         ),
-    
+
     async autocomplete(interaction) {
         const userId = interaction.user.id;
         const focusedValue = interaction.options.getFocused();
@@ -38,7 +38,7 @@ module.exports = {
                 .map((playlist) => playlist.name)
                 .filter((name) => name.toLowerCase().includes(focusedValue.toLowerCase()))
                 .map((name) => ({ name: name.length > 100 ? name.slice(0, 97) + '...' : name, value: name }));
-            
+
             return interaction.respond(filteredChoices.slice(0, 25));
         } catch (error) {
             console.error('Playlist autocomplete error:', error);
@@ -48,30 +48,30 @@ module.exports = {
 
     async execute(interaction) {
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-        
+
         const playlistName = interaction.options.getString('name');
         const newName = interaction.options.getString('new_name');
         const userId = interaction.user.id;
 
-        const playlist = await Playlist.findOne({ 
-            where: { userId, name: playlistName } 
+        const playlist = await Playlist.findOne({
+            where: { userId, name: playlistName }
         });
-        
+
         if (!playlist) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} Playlist **${playlistName}** not found!`)
                 );
-            return interaction.editReply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+            return interaction.editReply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2
             });
         }
 
-        const existingWithNewName = await Playlist.findOne({ 
-            where: { userId, name: newName } 
+        const existingWithNewName = await Playlist.findOne({
+            where: { userId, name: newName }
         });
-        
+
         if (existingWithNewName) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
@@ -79,9 +79,9 @@ module.exports = {
                         `${emojis.error} You already have a playlist named **${newName}**!`
                     )
                 );
-            return interaction.editReply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+            return interaction.editReply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2
             });
         }
 
@@ -94,12 +94,10 @@ module.exports = {
                     `${emojis.success} Renamed playlist **${playlistName}** to **${newName}**!`
                 )
             );
-        
-        return interaction.editReply({ 
-            components: [container], 
-            flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+
+        return interaction.editReply({
+            components: [container],
+            flags: MessageFlags.IsComponentsV2
         });
     },
 };
-
-

@@ -19,7 +19,7 @@ module.exports = {
                 .setRequired(true)
                 .setAutocomplete(true)
         ),
-    
+
     async autocomplete(interaction) {
         try {
             const { client } = interaction;
@@ -30,214 +30,60 @@ module.exports = {
                 return interaction.respond([]);
             }
 
-            // Handle Spotify URLs
-            if (focusedValue.toLowerCase().includes('spotify.com')) {
-                const truncatedUrl = focusedValue.length > 90 ? focusedValue.slice(0, 87) + '...' : focusedValue;
-                const truncatedValue = focusedValue.length > 100 ? focusedValue.slice(0, 100) : focusedValue;
-                return interaction.respond([{ 
-                    name: truncatedUrl, 
-                    value: truncatedValue 
-                }]);
-            }
-            
-            // Handle YouTube URLs
-            if (focusedValue.toLowerCase().includes('youtube.com') || focusedValue.toLowerCase().includes('youtu.be')) {
-                const truncatedUrl = focusedValue.length > 90 ? focusedValue.slice(0, 87) + '...' : focusedValue;
-                const truncatedValue = focusedValue.length > 100 ? focusedValue.slice(0, 100) : focusedValue;
-                return interaction.respond([{ 
-                    name: truncatedUrl, 
-                    value: truncatedValue 
-                }]);
-            }
-            
-            // Handle Apple Music URLs
-            if (focusedValue.toLowerCase().includes('music.apple.com')) {
-                const truncatedUrl = focusedValue.length > 90 ? focusedValue.slice(0, 87) + '...' : focusedValue;
-                const truncatedValue = focusedValue.length > 100 ? focusedValue.slice(0, 100) : focusedValue;
-                return interaction.respond([{ 
-                    name: truncatedUrl, 
-                    value: truncatedValue 
-                }]);
-            }
-            
-            // Handle SoundCloud URLs
-            if (focusedValue.toLowerCase().includes('soundcloud.com')) {
-                const truncatedUrl = focusedValue.length > 90 ? focusedValue.slice(0, 87) + '...' : focusedValue;
-                const truncatedValue = focusedValue.length > 100 ? focusedValue.slice(0, 100) : focusedValue;
-                return interaction.respond([{ 
-                    name: truncatedUrl, 
-                    value: truncatedValue 
-                }]);
-            }
-            
-            // Handle other URLs
-            if (/^https?:\/\//.test(focusedValue)) {
-                const truncatedUrl = focusedValue.length > 90 ? focusedValue.slice(0, 87) + '...' : focusedValue;
-                const truncatedValue = focusedValue.length > 100 ? focusedValue.slice(0, 100) : focusedValue;
-                return interaction.respond([{ 
-                    name: truncatedUrl, 
-                    value: truncatedValue 
-                }]);
-            }
-
-            // Check if Lavalink is ready
-            if (!client.poru || !client.poru.nodes || client.poru.nodes.size === 0) {
-                return interaction.respond([{ 
-                    name: 'Music system is starting up, please wait...', 
-                    value: focusedValue 
-                }]);
-            }
-
-            // Check if resolve function exists
-            if (typeof client.poru.resolve !== 'function') {
-                return interaction.respond([{ 
-                    name: 'Music system initializing...', 
-                    value: focusedValue 
-                }]);
-            }
-
-            // Initialize cache
-            if (!client._musicAutocompleteCache) {
-                client._musicAutocompleteCache = new Map();
-            }
-            const searchCache = client._musicAutocompleteCache;
-
-            // Check cache
-            if (searchCache.has(focusedValue)) {
-                return interaction.respond(searchCache.get(focusedValue));
-            }
-
-            // Improved single-platform search for better relevance
+            const query = focusedValue.trim();
+            if (/^https?:\/\//i.test(query) || query.length < 3) return interaction.respond([]);
+            let timeout;
             try {
-                // Use YouTube Music search for better music results
-                const res = await client.poru.resolve({ 
-                    query: focusedValue, 
-                    source: 'ytmsearch', // YouTube Music for better music-specific results
-                    requester: interaction.user 
-                }).catch(() => null);
-
-                if (!res || !res.tracks || res.tracks.length === 0) {
-                    return interaction.respond([{ 
-                        name: `No results found for: ${focusedValue.slice(0, 75)}`, 
-                        value: focusedValue 
-                    }]);
-                }
-
-                const allChoices = [];
-                const seenTitles = new Set(); // Track unique titles to avoid duplicates
-                
-                // Process tracks with deduplication
-                for (const track of res.tracks) {
-                    // Filter out tracks longer than 10 minutes (600000ms) or shorter than 30 seconds
-                    if (track.info.length > 600000 || track.info.length < 30000) continue;
-                    
-                    // Normalize title for duplicate detection
-                    const normalizedTitle = track.info.title
-                        .toLowerCase()
-                        .replace(/\s*\(.*?\)\s*/g, '') // Remove parentheses content
-                        .replace(/\s*\[.*?\]\s*/g, '') // Remove brackets content
-                        .replace(/official|video|audio|lyric|lyrics|music|hd|hq|4k/gi, '')
-                        .replace(/\s+/g, ' ')
-                        .trim();
-                    
-                    // Skip if we've seen this title before
-                    if (seenTitles.has(normalizedTitle)) continue;
-                    seenTitles.add(normalizedTitle);
-                    
-                    let valueUri = track.info.uri;
-                    
-                    // Truncate URI to max 100 characters
-                    if (valueUri.length > 100) {
-                        if (valueUri.includes('youtube.com/watch?v=')) {
-                            const videoId = valueUri.match(/v=([^&]+)/)?.[1];
-                            valueUri = videoId ? `https://youtu.be/${videoId}` : valueUri.slice(0, 100);
-                        } else if (valueUri.includes('youtu.be/')) {
-                            valueUri = valueUri.split('?')[0].slice(0, 100);
-                        } else {
-                            valueUri = valueUri.slice(0, 100);
-                        }
-                    }
-                    
-                    // Clean up title - remove excessive info
-                    let cleanTitle = track.info.title
-                        .replace(/\s*\(Official.*?\)/gi, '')
-                        .replace(/\s*\[Official.*?\]/gi, '')
-                        .replace(/\s*-\s*Official.*$/gi, '')
-                        .replace(/\s{2,}/g, ' ')
-                        .trim();
-                    
-                    // Add artist if available and not already in title
-                    if (track.info.author && !cleanTitle.toLowerCase().includes(track.info.author.toLowerCase())) {
-                        cleanTitle = `${track.info.author} - ${cleanTitle}`;
-                    }
-                    
-                    // Truncate to fit Discord's limit
-                    if (cleanTitle.length > 100) {
-                        cleanTitle = cleanTitle.slice(0, 97) + '…';
-                    }
-                    
-                    allChoices.push({
-                        name: cleanTitle,
-                        value: valueUri
-                    });
-                    
-                    // Limit to 25 results
-                    if (allChoices.length >= 25) break;
-                }
-
-                if (allChoices.length === 0) {
-                    return interaction.respond([{ 
-                        name: `No suitable results found for: ${focusedValue.slice(0, 75)}`, 
-                        value: focusedValue 
-                    }]);
-                }
-
-                // Already limited to 25 choices above
-                const finalChoices = allChoices.slice(0, 25);
-                searchCache.set(focusedValue, finalChoices);
-                return interaction.respond(finalChoices);
-            } catch (error) {
-                return interaction.respond([{ 
-                    name: `Search error, try again`, 
-                    value: focusedValue 
-                }]);
-            }
-        } catch (error) {
-            // Silently fail - interaction may have expired
-            return;
+                const result = await Promise.race([
+                    client.poru.resolve({query, source: config.MUSIC.DEFAULT_PLATFORM, requester: interaction.user}),
+                    new Promise(resolve => { timeout = setTimeout(resolve, 1900); })
+                ]);
+                const choices = (result?.tracks || []).filter(t => t.info?.uri?.startsWith('https://') && t.info.uri.length <= 100)
+                    .slice(0, Math.min(25, config.MUSIC.AUTOCOMPLETE_LIMIT)).map(({info}) => ({
+                        name: Array.from(info.title + ' · ' + info.author).slice(0, 90).join(''),
+                        value: info.uri
+                    }));
+                return await interaction.respond(choices);
+            } finally { clearTimeout(timeout); }
+        } catch {
+            if (!interaction.responded) await interaction.respond([]).catch(() => {});
         }
     },
 
     async execute(interaction) {
         const { client, member, guild, options, channel } = interaction;
-        
+
         // Initialize Spotify resolver if not already done
         if (!spotifyResolver) {
             spotifyResolver = new SpotifyResolver(client);
         }
-        
+
+        const active = client.poru.players.get(guild.id);
+        if (active?.voiceChannel && member.voice.channelId && active.voiceChannel !== member.voice.channelId) {
+            return interaction.reply({ content: "Join my current voice channel to add music.", flags: MessageFlags.Ephemeral });
+        }
         if (!member.voice.channel) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} You need to be in a voice channel to play music!`)
                 );
-            return interaction.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral 
+            return interaction.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
         await interaction.deferReply();
         const query = options.getString('search');
 
-        if (query.toLowerCase().includes('spotify') && (!config.SPOTIFY.CLIENT_ID || !config.SPOTIFY.CLIENT_SECRET)) {
+        if (/^https?:\/\/open\.spotify\.com\//i.test(query) && (!config.SPOTIFY.CLIENT_ID || !config.SPOTIFY.CLIENT_SECRET)) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} Spotify is not configured by the bot owner.`)
                 );
-            return interaction.editReply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+            return interaction.editReply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2
             });
         }
 
@@ -245,18 +91,18 @@ module.exports = {
         try {
             // Aggressive Spotify detection and direct resolution
             const isSpotifyUrl = spotifyResolver.isSpotifyUrl(query);
-            
+
             if (isSpotifyUrl) {
                 const spotifyType = spotifyResolver.getSpotifyType(query);
                 const spotifyId = spotifyResolver.extractSpotifyId(query);
-                
+
                 // Resolving Spotify track
-                
+
                 // Use aggressive Spotify resolver with caching
                 res = await spotifyResolver.resolve(query, interaction.user);
-                
+
                 // Spotify track resolved
-                
+
                 // Add Spotify metadata to tracks
                 if (res && res.tracks) {
                     res.tracks.forEach(track => {
@@ -280,9 +126,9 @@ module.exports = {
                         `-# Error: ${e?.message || 'Unknown error'}`
                     )
                 );
-            return interaction.editReply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+            return interaction.editReply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2
             });
         }
 
@@ -300,9 +146,9 @@ module.exports = {
                             `-# Make sure the playlist is public and try again.`
                         )
                     );
-                return interaction.editReply({ 
-                    components: [container], 
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+                return interaction.editReply({
+                    components: [container],
+                    flags: MessageFlags.IsComponentsV2
                 });
             }
 
@@ -316,11 +162,11 @@ module.exports = {
                 textChannel: channel.id,
                 deaf: true
             });
-            
+
             // Ensure player is ready before continuing
             const isReady = await ensurePlayerReady(player);
             if (!isReady) {
-                console.warn('[Play] Player not ready, but continuing anyway');
+                return interaction.editReply('I could not connect. Check my Connect and Speak permissions, then try again.');
             }
 
             const MAX_QUEUE_SIZE = 50;
@@ -334,22 +180,22 @@ module.exports = {
                     skippedCount++;
                     continue;
                 }
-                
+
                 // Validate track has required info
                 if (!track || !track.info || !track.info.title || !track.info.uri) {
                     console.warn('[Spotify] Skipping invalid track:', track?.info?.title || 'Unknown');
                     invalidCount++;
                     continue;
                 }
-                
+
                 // Add requester info
                 track.info.requester = interaction.user;
-                
+
                 // Add to queue
                 player.queue.add(track);
                 addedCount++;
             }
-            
+
             // Log results
             console.log(`[Spotify] Added ${addedCount} tracks, skipped ${skippedCount}, invalid ${invalidCount}`);
 
@@ -361,9 +207,9 @@ module.exports = {
                             `${emojis.error} **Queue is Full!**\n\nThe queue has reached its maximum capacity of ${MAX_QUEUE_SIZE} songs.\n\nPlease wait for some songs to finish or use \`/clear\` to clear the queue.`
                         )
                     );
-                return interaction.editReply({ 
-                    components: [errorContainer], 
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+                return interaction.editReply({
+                    components: [errorContainer],
+                    flags: MessageFlags.IsComponentsV2
                 });
             }
 
@@ -374,19 +220,19 @@ module.exports = {
                             `${emojis.error} Queue limit reached! Added ${addedCount} songs, skipped ${skippedCount} songs. Maximum queue size is ${MAX_QUEUE_SIZE}.`
                         )
                     );
-                await interaction.followUp({ 
-                    components: [warningContainer], 
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+                await interaction.followUp({
+                    components: [warningContainer],
+                    flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
                 });
             }
 
-            if (!player.isPlaying && !player.isPaused && player.isConnected) player.play();
+            if (!player.isPlaying && !player.isPaused && player.isConnected) await player.play();
 
             // Calculate total duration of ADDED tracks only
             const addedTracks = res.tracks.slice(0, addedCount);
             const totalDuration = addedTracks.reduce((acc, track) => acc + (track.info.length || 0), 0);
             const formattedDuration = formatDuration(totalDuration);
-            
+
             const message = formatPlaylistAddedMessage(
                 addedCount,  // Use actual added count, not total tracks
                 res.playlistInfo?.name || 'Spotify Playlist',
@@ -398,23 +244,23 @@ module.exports = {
 
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(new TextDisplayBuilder().setContent(message));
-            
-            return interaction.editReply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+
+            return interaction.editReply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2
             });
         }
 
         if (res.loadType === 'search') {
-            const filteredTracks = res.tracks.filter((track) => !track.info.isStream && track.info.length > 70000 && track.info.length <= 600000);
+            const filteredTracks = res.tracks.filter((track) => !track.info.isStream && track.info.length > 0);
             if (!filteredTracks.length) {
                 const container = new ContainerBuilder()
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`${emojis.error} No results found (filtered out shorts).`)
                     );
-                return interaction.editReply({ 
-                    components: [container], 
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+                return interaction.editReply({
+                    components: [container],
+                    flags: MessageFlags.IsComponentsV2
                 });
             }
             res.tracks = filteredTracks;
@@ -429,20 +275,20 @@ module.exports = {
                         `-# Error: ${res.exception?.message || 'Unknown error'}`
                     )
                 );
-            return interaction.editReply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+            return interaction.editReply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2
             });
         }
 
-        if (res.loadType === 'empty') {
+        if (res.loadType === 'empty' || !res.tracks?.length) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} No results found.`)
                 );
-            return interaction.editReply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+            return interaction.editReply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2
             });
         }
 
@@ -454,37 +300,11 @@ module.exports = {
             textChannel: channel.id,
             deaf: true
         });
-        
+
         // Ensure player is ready before continuing
         const isReady = await ensurePlayerReady(player);
         if (!isReady) {
-            console.warn('[Play] Player not ready, but continuing anyway');
-        }
-
-        // Delete and recreate the Now Playing message if song is currently playing
-        if (player.isPlaying && player.currentTrack && player.nowPlayingMessage && player.nowPlayingMessage.deletable) {
-            try {
-                await player.nowPlayingMessage.delete().catch(() => {});
-                player.nowPlayingMessage = null;
-                
-                if (player.updateInterval) {
-                    clearInterval(player.updateInterval);
-                    player.updateInterval = null;
-                }
-                
-                if (player.buttonCollector) {
-                    try {
-                        player.buttonCollector.stop('recreate');
-                    } catch (e) {}
-                    player.buttonCollector = null;
-                }
-                
-                // Recreate the Now Playing message using the helper
-                const { recreateNowPlayingMessage } = require('../helpers/updateNowPlaying');
-                await recreateNowPlayingMessage(player, client);
-            } catch (e) {
-                console.error('Could not recreate now playing message:', e);
-            }
+            return interaction.editReply('I could not connect. Check my Connect and Speak permissions, then try again.');
         }
 
         if (res.loadType === 'playlist' || res.loadType === 'PLAYLIST_LOADED') {
@@ -510,9 +330,9 @@ module.exports = {
                             `${emojis.error} **Queue is Full!**\n\nThe queue has reached its maximum capacity of ${MAX_QUEUE_SIZE} songs.\n\nPlease wait for some songs to finish or use \`/clear\` to clear the queue.`
                         )
                     );
-                return interaction.editReply({ 
-                    components: [errorContainer], 
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+                return interaction.editReply({
+                    components: [errorContainer],
+                    flags: MessageFlags.IsComponentsV2
                 });
             }
 
@@ -523,24 +343,24 @@ module.exports = {
                             `${emojis.error} Queue limit reached! Added ${addedCount} songs, skipped ${skippedCount} songs. Maximum queue size is ${MAX_QUEUE_SIZE}.`
                         )
                     );
-                await interaction.followUp({ 
-                    components: [warningContainer], 
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+                await interaction.followUp({
+                    components: [warningContainer],
+                    flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
                 });
             }
 
-            if (!player.isPlaying && !player.isPaused && player.isConnected) player.play();
+            if (!player.isPlaying && !player.isPaused && player.isConnected) await player.play();
 
             // Calculate total duration of ADDED tracks only
             const addedTracks = res.tracks.slice(0, addedCount);
             const totalDuration = addedTracks.reduce((acc, track) => acc + (track.info.length || 0), 0);
             const formattedDuration = formatDuration(totalDuration);
-            
+
             // Determine source
             let source = 'youtube';
             if (query.includes('spotify')) source = 'spotify';
             else if (query.includes('soundcloud')) source = 'soundcloud';
-            
+
             const message = formatPlaylistAddedMessage(
                 addedCount,  // Use actual added count, not total tracks
                 res.playlistInfo?.name || 'Playlist',
@@ -553,13 +373,13 @@ module.exports = {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(new TextDisplayBuilder().setContent(message));
 
-            return interaction.editReply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+            return interaction.editReply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2
             });
         } else {
             const MAX_QUEUE_SIZE = 50;
-            
+
             if (player.queue.length >= MAX_QUEUE_SIZE) {
                 const errorContainer = new ContainerBuilder()
                     .addTextDisplayComponents(
@@ -567,20 +387,20 @@ module.exports = {
                             `${emojis.error} Queue is full! Maximum queue size is ${MAX_QUEUE_SIZE} songs. Please wait for some songs to finish or use \`/clear\` to clear the queue.`
                         )
                     );
-                return interaction.editReply({ 
-                    components: [errorContainer], 
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+                return interaction.editReply({
+                    components: [errorContainer],
+                    flags: MessageFlags.IsComponentsV2
                 });
             }
-            
+
             const track = res.tracks[0];
             track.info.requester = interaction.user;
-            
+
             // Check queue space before adding
             const { checkQueueSpace } = require('../helpers/queueManager');
             const { saveQueue } = require('../helpers/queuePersistence');
             const spaceCheck = checkQueueSpace(player, 1);
-            
+
             if (!spaceCheck.hasSpace) {
                 const container = new ContainerBuilder()
                     .addTextDisplayComponents(
@@ -591,34 +411,34 @@ module.exports = {
                             `-# Please wait for some songs to finish or use \`/clear\` to clear the queue.`
                         )
                     );
-                return interaction.editReply({ 
-                    components: [container], 
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+                return interaction.editReply({
+                    components: [container],
+                    flags: MessageFlags.IsComponentsV2
                 });
             }
-            
+
             player.queue.add(track);
 
-            if (!player.isPlaying && !player.isPaused && player.isConnected) player.play();
-            
+            if (!player.isPlaying && !player.isPaused && player.isConnected) await player.play();
+
             // Save queue data using unified system
             saveQueue(guild.id, player);
 
             // Get position in queue (current queue length before adding)
             const position = player.queue.length;
-            
+
             const message = formatTrackAddedMessage(
                 track,
                 position,
                 interaction.user.username
             );
 
-            const container = new ContainerBuilder();
-            
+            const container = new ContainerBuilder().setAccentColor(0x8376ff);
+
             // Add thumbnail accessory on the right side if available
             const artworkUrl = track?.info?.artworkUrl || track?.info?.image;
             const trackTitle = track?.info?.title || 'Track';
-            
+
             if (artworkUrl) {
                 try {
                     // Create section with text and thumbnail
@@ -640,12 +460,10 @@ module.exports = {
                 container.addTextDisplayComponents(new TextDisplayBuilder().setContent(message));
             }
 
-            return interaction.editReply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+            return interaction.editReply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2
             });
         }
     },
 };
-
-

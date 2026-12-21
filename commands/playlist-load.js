@@ -15,7 +15,7 @@ module.exports = {
                 .setRequired(true)
                 .setAutocomplete(true)
         ),
-    
+
     async autocomplete(interaction) {
         const userId = interaction.user.id;
         const focusedValue = interaction.options.getFocused();
@@ -34,7 +34,7 @@ module.exports = {
                 .map((playlist) => playlist.name)
                 .filter((name) => name.toLowerCase().includes(focusedValue.toLowerCase()))
                 .map((name) => ({ name: name.length > 100 ? name.slice(0, 97) + '...' : name, value: name }));
-            
+
             return interaction.respond(filteredChoices.slice(0, 25));
         } catch (error) {
             console.error('Playlist autocomplete error:', error);
@@ -44,15 +44,15 @@ module.exports = {
 
     async execute(interaction) {
         const { client, member, guild, channel } = interaction;
-        
+
         if (!member.voice.channel) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} You need to be in a voice channel!`)
                 );
-            return interaction.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral 
+            return interaction.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
@@ -71,9 +71,9 @@ module.exports = {
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} Playlist **${playlistName}** not found!`)
                 );
-            return interaction.editReply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+            return interaction.editReply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2
             });
         }
 
@@ -82,14 +82,14 @@ module.exports = {
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} Playlist **${playlistName}** is empty!`)
                 );
-            return interaction.editReply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+            return interaction.editReply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2
             });
         }
 
         let player = client.poru.players.get(guild.id);
-        
+
         if (player) {
             player.queue.clear();
         } else {
@@ -123,11 +123,10 @@ module.exports = {
                     `${emojis.success} Loaded **${added}** songs from playlist **${playlistName}**!`
                 )
             );
-        
-        return interaction.editReply({ 
-            components: [container], 
-            flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+
+        return interaction.editReply({
+            components: [container],
+            flags: MessageFlags.IsComponentsV2
         });
     },
 };
-

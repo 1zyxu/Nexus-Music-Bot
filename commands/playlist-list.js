@@ -8,10 +8,10 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('playlistlist')
         .setDescription('Show all of your saved playlists'),
-    
+
     async execute(interaction) {
         await interaction.deferReply();
-        
+
         const userId = interaction.user.id;
 
         const playlists = await Playlist.findAll({
@@ -24,9 +24,9 @@ module.exports = {
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} You don't have any playlists yet!`)
                 );
-            return interaction.editReply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+            return interaction.editReply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2
             });
         }
 
@@ -72,7 +72,7 @@ module.exports = {
 
             return {
                 components: [container],
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2,
+                flags: MessageFlags.IsComponentsV2,
                 withResponse: true,
             };
         }
@@ -109,4 +109,3 @@ module.exports = {
         });
     },
 };
-

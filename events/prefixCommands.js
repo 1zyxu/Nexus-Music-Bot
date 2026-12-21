@@ -102,97 +102,34 @@ module.exports = {
         if (!message.guild) return;
 
         const { client } = message;
-        
-        // Check if bot is mentioned
-        if (!message.mentions.users.has(client.user.id)) return;
-        
-        // Ignore reply messages (type 19)
+
         if (message.type === 19) return;
-        
-        const mentionRegex = new RegExp(`^<@!?${client.user.id}>\\s+`);
-        
-        // Check if message starts with mention (prefix command format)
-        if (!mentionRegex.test(message.content)) {
-            // Just mentioned without command - show welcome message
-            const serverCount = client.guilds.cache.size;
-            
-            const container = new ContainerBuilder()
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(
-                        `# __Nexus!__`
-                    )
-                )
-                .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(
-                        `Hey, <@${message.author.id}>! Just use slash commands — try **[/play](https://discord.gg/SQC3APfHZd)** to start\n\n` +
-                        `Type **[/help](https://discord.gg/SQC3APfHZd)** for the full command list`
-                    )
-                )
-                .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(
-                        `-# Fully compatible with Discord ${emojis.automod} AutoMod • Crystal-clear music for **${serverCount}+** servers and growing fast ♪`
-                    )
-                )
-                .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true));
-            
-            return message.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
-            });
-        }
-
-        // Parse prefix command
-        const args = message.content.replace(mentionRegex, '').trim().split(/\s+/);
+        const mention = new RegExp(`^<@!?${client.user.id}>(?:\\s+|$)`);
+        const input = message.content;
+        const body = mention.test(input) ? input.replace(mention, '') :
+            config.PREFIX && input.startsWith(config.PREFIX) ? input.slice(config.PREFIX.length) : null;
+        if (body === null) return;
+        const args = body.trim().split(/\s+/);
         const commandName = args.shift()?.toLowerCase();
-
-        if (!commandName) {
-            // Mentioned with just space - show prefix help
-            let helpText = `${emojis.music} **Prefix Commands Available**\n\n` +
-                `Mention me followed by a command: \`@${client.user.username} <command>\`\n\n`;
-            
-            if (Object.keys(prefixConfig).length > 0) {
-                const commandList = [];
-                for (const [, config] of Object.entries(prefixConfig)) {
-                    if (config.shortcuts && config.shortcuts.length > 0) {
-                        commandList.push(`\`${config.shortcuts.join('/')}\``);
-                    }
-                }
-                helpText += `**Available Commands:**\n${commandList.join(' • ')}\n\n`;
-            } else {
-                helpText += `**Music Commands:**\n` +
-                    `\`p/play\` • \`s/skip\` • \`stop\` • \`leave/dc\` • \`pause\` • \`resume/unpause\`\n` +
-                    `\`q/queue\` • \`np/nowplaying\` • \`vol/volume\` • \`loop/repeat\` • \`shuffle\` • \`grab/save\` • \`st/skipto\`\n\n`;
-            }
-            
-            helpText += `-# You can also use slash commands with \`/\``;
-            
-            const container = new ContainerBuilder()
-                .addTextDisplayComponents(new TextDisplayBuilder().setContent(helpText));
-            return message.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
-            });
-        }
-
-        // Check for help command - return exact same response as /help
-        if (commandName === 'help' || commandName === 'h') {
-            const helpCommand = require('../commands/help');
-            return helpCommand.executePrefix(message);
+        if (!commandName && !mention.test(input)) return;
+        if (!commandName || commandName === 'help' || commandName === 'h') {
+            return require('../commands/help').executePrefix(message);
         }
 
         const command = prefixCommands.get(commandName);
-        
+
         if (!command) return;
+
+        const denied = require('../helpers/permissionChecker').denial(message, command.name);
+        if (denied) return message.reply(denied);
 
         // Cooldown check
         const cooldownKey = `${message.author.id}_${commandName}`;
         const now = Date.now();
-        
+
         if (cooldowns.has(cooldownKey)) {
             const expirationTime = cooldowns.get(cooldownKey) + COOLDOWN_DURATION;
-            
+
             if (now < expirationTime) {
                 const timeLeft = ((expirationTime - now) / 1000).toFixed(1);
                 const container = new ContainerBuilder()
@@ -203,21 +140,21 @@ module.exports = {
                             `-# Don't spam commands!`
                         )
                     );
-                
+
                 // Delete the cooldown message after 3 seconds
-                message.reply({ 
-                    components: [container], 
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+                message.reply({
+                    components: [container],
+                    flags: MessageFlags.IsComponentsV2
                 }).then(msg => {
                     setTimeout(() => {
                         msg.delete().catch(() => {});
                     }, 3000);
                 }).catch(() => {});
-                
+
                 return;
             }
         }
-        
+
         // Set cooldown
         cooldowns.set(cooldownKey, now);
         setTimeout(() => cooldowns.delete(cooldownKey), COOLDOWN_DURATION);
@@ -230,9 +167,9 @@ module.exports = {
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} An error occurred while executing that command!`)
                 );
-            message.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+            message.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2
             }).catch(() => {});
         }
     },

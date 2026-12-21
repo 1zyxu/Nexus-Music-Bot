@@ -10,29 +10,29 @@ module.exports = {
                 .setDescription('Track position in queue (1, 2, 3...)')
                 .setRequired(true)
                 .setMinValue(1)),
-    
+
     async execute(interaction) {
         if (!interaction.member.voice.channelId) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} You need to be in a voice channel!`)
                 );
-            return interaction.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+            return interaction.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
         const player = interaction.client.poru.players.get(interaction.guildId);
-        
+
         if (!player) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} No music is currently playing!`)
                 );
-            return interaction.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+            return interaction.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
@@ -41,9 +41,9 @@ module.exports = {
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} You need to be in the same voice channel as the bot!`)
                 );
-            return interaction.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+            return interaction.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
@@ -52,14 +52,14 @@ module.exports = {
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} The queue is empty!`)
                 );
-            return interaction.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+            return interaction.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
         const position = interaction.options.getInteger('position');
-        
+
         if (position > player.queue.length) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
@@ -68,9 +68,9 @@ module.exports = {
                         `The queue only has ${player.queue.length} track${player.queue.length === 1 ? '' : 's'}.`
                     )
                 );
-            return interaction.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+            return interaction.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
@@ -79,24 +79,24 @@ module.exports = {
         for (let i = 0; i < tracksToRemove; i++) {
             player.queue.shift();
         }
-        
+
         // Skip to the target track
         const targetTrack = player.queue[0];
-        
+
         // Safety check
         if (!targetTrack || !targetTrack.info) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} Failed to skip to track. Queue might be empty.`)
                 );
-            return interaction.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+            return interaction.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
-        
+
         player.skip();
-        
+
         // Remove emojis from title
         const removeEmojis = (text) => {
             if (!text) return text;
@@ -104,7 +104,7 @@ module.exports = {
         };
         const cleanTitle = removeEmojis(targetTrack.info.title || 'Unknown Track');
         const trackUri = targetTrack.info.uri || '#';
-        
+
         const { SeparatorBuilder, SeparatorSpacingSize } = require('discord.js');
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
@@ -119,11 +119,10 @@ module.exports = {
                     `-# Position: \`#${position}\` • Skipped by: \`${interaction.user.username}\``
                 )
             );
-        
-        return interaction.reply({ 
-            components: [container], 
-            flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+
+        return interaction.reply({
+            components: [container],
+            flags: MessageFlags.IsComponentsV2
         });
     },
 };
-

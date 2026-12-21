@@ -12,7 +12,7 @@ async function translateText(text, targetLang) {
         const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${targetLang}&dt=t&q=${encodeURIComponent(text)}`;
         const response = await axios.get(url);
         const data = response.data;
-        
+
         if (data && data[0]) {
             return data[0].map(item => item[0]).join('');
         }
@@ -26,7 +26,7 @@ async function translateText(text, targetLang) {
 function parseSyncedLyrics(syncedLyrics) {
     const lines = syncedLyrics.split('\n');
     const parsed = [];
-    
+
     for (const line of lines) {
         const match = line.match(/\[(\d{2}):(\d{2})\.(\d{2,3})\](.*)/);
         if (match) {
@@ -34,12 +34,12 @@ function parseSyncedLyrics(syncedLyrics) {
             const seconds = parseInt(match[2]);
             const milliseconds = parseInt(match[3].padEnd(3, '0'));
             const text = match[4].trim();
-            
+
             const timeMs = (minutes * 60 + seconds) * 1000 + milliseconds;
             parsed.push({ time: timeMs, text });
         }
     }
-    
+
     return parsed.sort((a, b) => a.time - b.time);
 }
 
@@ -57,7 +57,7 @@ function getCurrentLineIndex(syncedLines, position) {
 function formatLyricsWithHighlight(syncedLines, currentIndex, contextLines = 5) {
     const start = Math.max(0, currentIndex - contextLines);
     const end = Math.min(syncedLines.length, currentIndex + contextLines + 1);
-    
+
     let formatted = '';
     for (let i = start; i < end; i++) {
         const line = syncedLines[i];
@@ -69,7 +69,7 @@ function formatLyricsWithHighlight(syncedLines, currentIndex, contextLines = 5) 
             formatted += `${line.text}\n`;
         }
     }
-    
+
     return formatted || 'No lyrics available';
 }
 
@@ -77,10 +77,10 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('lyrics')
         .setDescription('Show live synced lyrics with translation support'),
-    
+
     async execute(interaction) {
         const { client, member, guild } = interaction;
-        
+
         // Delete previous lyrics message if it exists
         const player = client.poru.players.get(guild.id);
         if (player && player._lyricsMessage) {
@@ -92,15 +92,15 @@ module.exports = {
                 // Previous message already deleted
             }
         }
-        
+
         if (!member.voice.channel) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} You need to be in a voice channel!`)
                 );
-            return interaction.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral 
+            return interaction.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
@@ -110,9 +110,9 @@ module.exports = {
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} No music is currently playing!`)
                 );
-            return interaction.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral 
+            return interaction.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
@@ -124,9 +124,9 @@ module.exports = {
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} No track is currently playing!`)
                 );
-            return interaction.editReply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+            return interaction.editReply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2
             });
         }
 
@@ -177,7 +177,7 @@ module.exports = {
 
             const lrclibUrl = `https://lrclib.net/api/search?${params.toString()}`;
             const response = await axios.get(lrclibUrl, { headers });
-            
+
             if (response.status === 200) {
                 const list = response.data;
                 if (Array.isArray(list) && list.length > 0) {
@@ -204,7 +204,7 @@ module.exports = {
                 const axios = require('axios');
                 const lyricsOvhUrl = `https://api.lyrics.ovh/v1/${encodeURIComponent(artist)}/${encodeURIComponent(titleForSearch)}`;
                 const response = await axios.get(lyricsOvhUrl);
-                
+
                 if (response.status === 200) {
                     const data = response.data;
                     if (data && data.lyrics) {
@@ -220,15 +220,15 @@ module.exports = {
         if (!lyrics && config.GENIUS && config.GENIUS.API_KEY) {
             try {
                 const searchQuery = `${artist} ${titleForSearch}`.trim();
-                
+
                 if (searchQuery.length > 0) {
                     const GeniusClient = new Genius.Client(config.GENIUS.API_KEY);
                     const searches = await GeniusClient.songs.search(searchQuery);
-                    
+
                     if (searches && searches.length > 0) {
                         const song = searches[0];
                         lyrics = await song.lyrics();
-                        
+
                         if (lyrics) {
                             embedArtist = song.artist.name;
                             embedTitle = song.title;
@@ -246,9 +246,9 @@ module.exports = {
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} **Lyrics Not Found**\n\nCouldn't find lyrics for this song. Try searching manually or check if the song title is correct.`)
                 );
-            return interaction.editReply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+            return interaction.editReply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2
             });
         }
 
@@ -259,7 +259,7 @@ module.exports = {
 
         const lyricsSource = foundRecord?.source === 'Genius' ? 'Genius.com' : foundRecord?.source === 'lyrics.ovh' ? 'lyrics.ovh' : 'lrclib.net';
         const hasSyncedLyrics = foundRecord?.syncedLyrics && foundRecord.syncedLyrics.length > 0;
-        
+
         // Store lyrics data on player for live updates
         if (!player._lyricsData) player._lyricsData = {};
         player._lyricsData = {
@@ -328,7 +328,7 @@ module.exports = {
         }
 
         const container = new ContainerBuilder();
-        
+
         const headerSection = new SectionBuilder()
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
@@ -365,9 +365,9 @@ module.exports = {
             .addActionRowComponents(selectRow)
             .addActionRowComponents(buttonRow);
 
-        const lyricsMessage = await interaction.editReply({ 
-            components: [container], 
-            flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+        const lyricsMessage = await interaction.editReply({
+            components: [container],
+            flags: MessageFlags.IsComponentsV2
         });
 
         // Store lyrics message reference on player for deletion on next /lyrics command
@@ -421,9 +421,9 @@ module.exports = {
                         .addActionRowComponents(selectRow)
                         .addActionRowComponents(buttonRow);
 
-                    await lyricsMessage.edit({ 
-                        components: [updatedContainer], 
-                        flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+                    await lyricsMessage.edit({
+                        components: [updatedContainer],
+                        flags: MessageFlags.IsComponentsV2
                     });
                 } catch (error) {
                     // Silently fail - message might be deleted
@@ -439,9 +439,9 @@ module.exports = {
 
         collector.on('collect', async (i) => {
             if (i.user.id !== interaction.user.id) {
-                return i.reply({ 
-                    content: `${emojis.error} Only the command user can use these controls!`, 
-                    flags: MessageFlags.Ephemeral 
+                return i.reply({
+                    content: `${emojis.error} Only the command user can use these controls!`,
+                    flags: MessageFlags.Ephemeral
                 });
             }
 
@@ -461,7 +461,7 @@ module.exports = {
                 const fullLyrics = player._lyricsData.translatedLyrics || player._lyricsData.plainLyrics;
                 const chunks = [];
                 const maxLength = 1800;
-                
+
                 for (let j = 0; j < fullLyrics.length; j += maxLength) {
                     chunks.push(fullLyrics.substring(j, j + maxLength));
                 }
@@ -473,10 +473,10 @@ module.exports = {
                                 k === 0 ? `## ${emojis.lyrics} Full Lyrics (Part ${k + 1}/${Math.min(chunks.length, 3)})\n\n${chunks[k]}` : chunks[k]
                             )
                         );
-                    
-                    await interaction.followUp({ 
-                        components: [chunkContainer], 
-                        flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral 
+
+                    await interaction.followUp({
+                        components: [chunkContainer],
+                        flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
                     });
                 }
                 return;
@@ -542,9 +542,9 @@ module.exports = {
                     .addActionRowComponents(selectRow)
                     .addActionRowComponents(buttonRow);
 
-                await i.editReply({ 
-                    components: [translatedContainer], 
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+                await i.editReply({
+                    components: [translatedContainer],
+                    flags: MessageFlags.IsComponentsV2
                 });
             }
         });

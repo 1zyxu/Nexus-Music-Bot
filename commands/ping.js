@@ -5,12 +5,12 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('ping')
         .setDescription('Check the bot\'s latency'),
-    
+
     async execute(interaction) {
         const start = Date.now();
-        
+
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-        
+
         const wsLatency = interaction.client.ws.ping;
         const apiLatency = Date.now() - start;
         const uptime = Math.floor(interaction.client.uptime / 1000);
@@ -30,9 +30,7 @@ module.exports = {
 
         await interaction.editReply({
             components: [container],
-            flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+            flags: MessageFlags.IsComponentsV2
         });
     },
 };
-
-

@@ -6,13 +6,13 @@ module.exports = {
     name: '8d',
     async execute(message, args) {
         const { client, member, guild } = message;
-        
+
         if (!member.voice.channel) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} You need to be in a voice channel!`)
                 );
-            return message.reply({ components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 });
+            return message.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
         }
 
         const player = client.poru.players.get(guild.id);
@@ -21,7 +21,7 @@ module.exports = {
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} No music is currently playing!`)
                 );
-            return message.reply({ components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 });
+            return message.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
         }
 
         if (member.voice.channel.id !== player.voiceChannel) {
@@ -29,7 +29,7 @@ module.exports = {
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} You must be in the same voice channel as the bot!`)
                 );
-            return message.reply({ components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 });
+            return message.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
         }
 
         try {
@@ -39,7 +39,7 @@ module.exports = {
 
             if (!player._activeFilters) player._activeFilters = {};
             const isEnabled = player._activeFilters['8d'];
-            
+
             if (isEnabled) {
                 delete player._activeFilters['8d'];
                 player.filters.clearFilters();
@@ -51,23 +51,23 @@ module.exports = {
                     { band: 12, gain: 0.03 }, { band: 13, gain: 0.02 }, { band: 14, gain: 0.02 }
                 ]);
                 await player.filters.updateFilters();
-                
+
                 const container = new ContainerBuilder()
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`${emojis.success} **8D Audio** filter has been **disabled**.\n\n-# Restored to premium audio quality.`)
                     );
-                return message.reply({ components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 });
+                return message.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
             } else {
                 player._activeFilters['8d'] = true;
                 player.filters.clearFilters();
                 player.filters.setRotation({ rotationHz: 0.2 });
                 await player.filters.updateFilters();
-                
+
                 const container = new ContainerBuilder()
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`${emojis.success} **Premium 8D Audio** filter has been **enabled**!\n\n-# Experience immersive 360° surround sound effect.`)
                     );
-                return message.reply({ components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 });
+                return message.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
             }
         } catch (error) {
             console.error('8D filter error:', error);
@@ -75,7 +75,7 @@ module.exports = {
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} Failed to apply filter: ${error.message}`)
                 );
-            return message.reply({ components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+            return message.reply({ components: [container], flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
         }
     },
 };

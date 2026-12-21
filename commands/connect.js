@@ -5,21 +5,21 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('connect')
         .setDescription('Make the bot join your voice channel'),
-    
+
     async execute(interaction) {
         if (!interaction.member.voice.channelId) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} You need to be in a voice channel!`)
                 );
-            return interaction.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+            return interaction.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
         const voiceChannel = interaction.member.voice.channel;
-        
+
         // Check bot permissions
         const permissions = voiceChannel.permissionsFor(interaction.client.user);
         if (!permissions.has(PermissionFlagsBits.Connect) || !permissions.has(PermissionFlagsBits.Speak)) {
@@ -30,14 +30,14 @@ module.exports = {
                         `I need \`Connect\` and \`Speak\` permissions in ${voiceChannel}.`
                     )
                 );
-            return interaction.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+            return interaction.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
         let player = interaction.client.poru.players.get(interaction.guildId);
-        
+
         if (player) {
             if (player.voiceChannel === interaction.member.voice.channelId) {
                 const container = new ContainerBuilder()
@@ -46,9 +46,9 @@ module.exports = {
                             `${emojis.info} I'm already connected to ${voiceChannel}!`
                         )
                     );
-                return interaction.reply({ 
-                    components: [container], 
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+                return interaction.reply({
+                    components: [container],
+                    flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
                 });
             } else {
                 // Move to new channel
@@ -60,7 +60,7 @@ module.exports = {
                     deaf: true,
                     mute: false
                 });
-                
+
                 const container = new ContainerBuilder()
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(
@@ -68,9 +68,9 @@ module.exports = {
                             `Connected to ${voiceChannel}`
                         )
                     );
-                return interaction.reply({ 
-                    components: [container], 
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+                return interaction.reply({
+                    components: [container],
+                    flags: MessageFlags.IsComponentsV2
                 });
             }
         }
@@ -92,11 +92,10 @@ module.exports = {
                     `-# Use \`/play\` to start playing music.`
                 )
             );
-        
-        return interaction.reply({ 
-            components: [container], 
-            flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+
+        return interaction.reply({
+            components: [container],
+            flags: MessageFlags.IsComponentsV2
         });
     },
 };
-

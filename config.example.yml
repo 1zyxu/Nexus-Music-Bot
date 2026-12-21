@@ -19,39 +19,15 @@ discord:
 
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-#  LAVALINK NODES — Required
-#  Add one or more audio nodes below.
-#  The bot will automatically failover to the next node if one goes down.
-#
-#  Self-hosting Lavalink? See: https://github.com/lavalink-devtools/lavalink
-#  Free public nodes:        https://lavalink.darrennathanael.com/
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+#  The bundled launcher supplies its own random password at startup.
 lavalink:
   nodes:
-    - name: "Node 1 US"
-      host: "23.80.88.110"
-      port: 8271
-      password: "youshallnotpass"
-      secure: false          # Set to true if the node uses HTTPS/WSS
-
-    - name: "Node 2 UK"
-      host: "23.80.88.110"
-      port: 5335
-      password: "youshallnotpass"
+    - name: "Nexus"
+      host: "127.0.0.1"
+      port: 2333
+      password: "change-me"
       secure: false
 
-    - name: "Node 3 IN"
-      host: "23.80.88.110"
-      port: 6127
-      password: "youshallnotpass"
-      secure: false
-
-  # Add more nodes by copying the block above ↑
-
-
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-#  MUSIC SETTINGS
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 music:
   default_platform: "ytsearch"   # Search platform: ytsearch | ytmsearch | scsearch
   autocomplete_limit: 5          # Max autocomplete suggestions shown (1–25)
@@ -106,44 +82,8 @@ pterodactyl:
 #  Replace the IDs with your own server's emojis, or leave as-is
 #  to use the defaults.
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-emojis:
-  # Core UI
-  success:        "<:tick:1439864754771460177>"
-  error:          "<:error:1439865980481310720>"
-  music:          "<:music:1440604945270177906>"
-  automod:        "<:automod:1440940176590504067>"
-  stats:          "<:stats:1441407700352106618>"
-  target:         "<:staff:1441410969262751754>"
-  green:          "<:green:1440960543178621008>"
-  red:            "<:red:1440960540787736740>"
+emojis: {}
 
-  # Animated
-  search:         "<a:search:1432322032170700840>"
-  wave:           "<a:wave:1440605137952444426>"
-  crown:          "<a:crown:1440605321038139563>"
-  like:           "<a:like:1440594480922361886>"
-  home:           "<a:black1:1440394021024563251>"
-
-  # Platform logos
-  spotify:        "<:SPOTIFY:1426907237145907220>"
-  youtube:        "<:YOUTUBE:1426907239763017850>"
-  apple:          "<:apple:1435345213420867675>"
-  soundcloud:     "<:soundcloud:1435901720751243374>"
-
-  # Queue / player UI
-  queue_icon:     "<:conected:1440622275274604586>"
-  playlist_icon:  "<:queue:1440622278177067080>"
-  live_indicator: "<:green:1440960543178621008>"
-  progress_bar:   "▬"
-  dots:           "- "
-
-
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-#  PREFIX COMMANDS
-#  Shortcuts for mention-based commands (@Nexus <shortcut>).
-#  You can add or remove shortcuts freely.
-#  The first shortcut in the list is the "canonical" name.
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 prefix_commands:
 
   # ── Playback ──────────────────────────────────────────────────

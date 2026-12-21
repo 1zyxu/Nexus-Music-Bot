@@ -23,7 +23,7 @@ function formatNowPlayingMessage(track, player) {
     if (!track || !track.info) {
         return { message: 'Now Playing: Unknown Track', volumeInfo: 'Volume: 100%' };
     }
-    
+
     const title = removeEmojis(track.info.title || 'Unknown Track');
     const url = track.info.uri || '#';
     const author = removeEmojis(track.info.author || 'Unknown Artist');
@@ -32,7 +32,7 @@ function formatNowPlayingMessage(track, player) {
     const volume = player?.volume || 100;
     const queueSize = player?.queue?.length || 0;
     const autoplayStatus = player?.autoplayEnabled ? 'On' : 'Off';
-    
+
     // Determine the emoji based on source
     let sourceEmoji = emojis.youtube;
     if (url.includes('spotify')) {
@@ -42,13 +42,13 @@ function formatNowPlayingMessage(track, player) {
     } else if (url.includes('youtube') || url.includes('youtu.be')) {
         sourceEmoji = emojis.youtube;
     }
-    
+
     const message = `### ${sourceEmoji} Now Playing\n` +
                    `**[${title}](${url})** by **${author}**\n` +
                    `-# Duration: \`${duration}\` • requested by: \`${requester}\``;
-    
+
     const volumeInfo = `-# Volume: \`${volume}%\` • Queue: \`${queueSize}\` songs • Autoplay: \`${autoplayStatus}\``;
-    
+
     return { message, volumeInfo };
 }
 
@@ -60,31 +60,11 @@ function formatNowPlayingMessage(track, player) {
  * @returns {string} Formatted message text
  */
 function formatTrackAddedMessage(track, position, requester) {
-    // Safety checks
-    if (!track || !track.info) {
-        return 'Track added to queue';
-    }
-    
-    const title = removeEmojis(track.info.title || 'Unknown Track');
-    const url = track.info.uri || '#';
-    const author = removeEmojis(track.info.author || 'Unknown Artist');
-    const duration = formatDuration(track.info.length || 0);
-    
-    // Determine the emoji based on source
-    let sourceEmoji = emojis.youtube;
-    if (url.includes('spotify')) {
-        sourceEmoji = emojis.spotify;
-    } else if (url.includes('soundcloud')) {
-        sourceEmoji = emojis.soundcloud;
-    } else if (url.includes('youtube') || url.includes('youtu.be')) {
-        sourceEmoji = emojis.youtube;
-    }
-    
-    const message = `### Track Added ${emojis.music}\n\n` +
-                   `${sourceEmoji} **[${title}](${url})** by \`${author}\` added to queue.\n\n` +
-                   `-# Position \`#${position}\` • Duration: \`${duration}\` • By: \`${requester}\``;
-    
-    return message;
+    const { clean, title, clock } = require('./playerView');
+    if (!track?.info) return 'Added to queue';
+    const info = track.info;
+    const status = position > 0 ? 'Queued • #' + position : 'Starting playback';
+    return `-# NEXUS   /   ${status}\n### ${title(info)}\n${clean(info.author)}   ·   ${info.isStream ? 'Live' : clock(info.length)}\n-# Requested by ${clean(requester)}`;
 }
 
 /**
@@ -105,11 +85,11 @@ function formatPlaylistAddedMessage(trackCount, playlistName, playlistUrl, reque
     } else if (source.includes('soundcloud')) {
         sourceEmoji = emojis.soundcloud;
     }
-    
+
     const message = `### Playlist Added ${emojis.playlist}\n\n` +
                    `${sourceEmoji} **${trackCount}** tracks from **[${playlistName}](${playlistUrl})** added to queue\n\n` +
                    `-# By: \`${requester}\` • Duration: ${duration}`;
-    
+
     return message;
 }
 

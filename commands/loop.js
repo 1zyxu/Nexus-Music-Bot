@@ -20,31 +20,31 @@ module.exports = {
 
     async execute(interaction) {
         const { client, member, guild, options } = interaction;
-        
+
         if (!member.voice.channel) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(new TextDisplayBuilder().setContent(`${emojis.error} You need to be in a voice channel!`));
-            return interaction.reply({ components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+            return interaction.reply({ components: [container], flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
         }
 
         const player = client.poru.players.get(guild.id);
-        
+
         if (!player) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(new TextDisplayBuilder().setContent(`${emojis.error} No music is currently playing!`));
-            return interaction.reply({ components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+            return interaction.reply({ components: [container], flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
         }
 
         if (member.voice.channel.id !== player.voiceChannel) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(new TextDisplayBuilder().setContent(`${emojis.error} You must be in the same voice channel as the bot!`));
-            return interaction.reply({ components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+            return interaction.reply({ components: [container], flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
         }
 
         // Check DJ role and permissions
         const { checkMusicPermission } = require('../helpers/permissionChecker');
         const permCheck = checkMusicPermission(interaction, player);
-        
+
         if (!permCheck.allowed) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
@@ -54,13 +54,13 @@ module.exports = {
                         `-# Only DJ role members, track requesters, or admins can control music.`
                     )
                 );
-            return interaction.reply({ components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+            return interaction.reply({ components: [container], flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
         }
 
         const mode = options.getString('mode');
         let loopText = '';
         let newLoopMode = 0;
-        
+
         if (mode === 'none') {
             player.setLoop('NONE');
             loopText = `${emojis.loopOff} Loop mode disabled.`;
@@ -74,11 +74,11 @@ module.exports = {
             loopText = `${emojis.loopQueue} Queue repeat enabled.`;
             newLoopMode = 1;
         }
-        
+
         // Aggressive mode - update buttons without waiting
         if (player.nowPlayingMessage && player.nowPlayingMessage.editable) {
             const queueEmpty = !player.queue || player.queue.length === 0;
-            
+
             const updatedRow = new ActionRowBuilder().addComponents(
                 new ButtonBuilder()
                     .setCustomId('music_pause_resume')
@@ -106,28 +106,27 @@ module.exports = {
                     .setStyle(ButtonStyle.Danger)
                     .setDisabled(false)
             );
-            
+
             const currentComponents = player.nowPlayingMessage.components;
             // Non-blocking update
-            player.nowPlayingMessage.edit({ 
+            player.nowPlayingMessage.edit({
                 components: [currentComponents[0], updatedRow]
             }).catch(() => {});
         }
-        
+
         // Delete previous loop message if exists
         if (player._lastLoopMessage) {
             try {
                 await player._lastLoopMessage.delete();
             } catch (e) {}
         }
-        
+
         const container = new ContainerBuilder()
             .addTextDisplayComponents(new TextDisplayBuilder().setContent(loopText));
-        
-        await interaction.reply({ components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 });
-        
+
+        await interaction.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
+
         const sentMessage = await interaction.fetchReply();
         player._lastLoopMessage = sentMessage;
     },
 };
-

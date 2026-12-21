@@ -7,18 +7,18 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('deep')
         .setDescription('Toggle deep voice effect (low-pitched and powerful)'),
-    
+
     async execute(interaction) {
         const { client, member, guild } = interaction;
-        
+
         if (!member.voice.channel) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} You need to be in a voice channel!`)
                 );
-            return interaction.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral 
+            return interaction.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
@@ -28,9 +28,9 @@ module.exports = {
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} No music is currently playing!`)
                 );
-            return interaction.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral 
+            return interaction.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
@@ -39,9 +39,9 @@ module.exports = {
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} You must be in the same voice channel as the bot!`)
                 );
-            return interaction.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral 
+            return interaction.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
@@ -54,35 +54,35 @@ module.exports = {
 
             if (!player._activeFilters) player._activeFilters = {};
             const isEnabled = player._activeFilters.deep;
-            
+
             if (isEnabled) {
                 // Disable deep voice and restore Premium Studio EQ
                 delete player._activeFilters.deep;
                 player.filters.clearFilters();
-                
+
                 if (typeof player.filters.setEqualizer === 'function') {
                     player.filters.setEqualizer(PREMIUM_STUDIO_EQ);
                 }
-                
+
                 await player.filters.updateFilters();
-                
+
                 const container = new ContainerBuilder()
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`${emojis.success} **Deep Voice** filter has been **disabled**.\n\n-# Restored to premium audio quality.`)
                     );
-                return interaction.editReply({ 
-                    components: [container], 
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+                return interaction.editReply({
+                    components: [container],
+                    flags: MessageFlags.IsComponentsV2
                 });
             } else {
                 // Enable Deep Voice
                 player._activeFilters.deep = true;
                 player.filters.clearFilters();
-                
+
                 if (typeof player.filters.setTimescale === 'function') {
                     player.filters.setTimescale({ speed: 0.9, pitch: 0.75, rate: 1.0 });
                 }
-                
+
                 // Apply bass-enhanced EQ for deeper sound
                 if (typeof player.filters.setEqualizer === 'function') {
                     player.filters.setEqualizer([
@@ -103,20 +103,20 @@ module.exports = {
                         { band: 14, gain: 0.00 }
                     ]);
                 }
-                
+
                 // Clear conflicting states
                 player._voiceMod = 'none';
                 player._surroundProfile = 'none';
-                
+
                 await player.filters.updateFilters();
-                
+
                 const container = new ContainerBuilder()
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`**Deep Voice Enabled**\n\nLow-pitched, powerful sound with enhanced bass.`)
                     );
-                return interaction.editReply({ 
-                    components: [container], 
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+                return interaction.editReply({
+                    components: [container],
+                    flags: MessageFlags.IsComponentsV2
                 });
             }
         } catch (error) {
@@ -125,9 +125,9 @@ module.exports = {
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} Failed to apply filter: ${error.message}\n\n-# Please try again or contact support.`)
                 );
-            return interaction.editReply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral 
+            return interaction.editReply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
     },

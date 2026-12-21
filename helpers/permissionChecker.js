@@ -12,22 +12,22 @@ function checkMusicPermission(interaction, player) {
     const member = interaction.member;
     const guildId = interaction.guild.id;
     const userId = interaction.user?.id || interaction.author?.id;
-    
+
     // Check if user is administrator
     if (member.permissions.has(PermissionFlagsBits.Administrator)) {
         return { allowed: true, reason: 'Administrator' };
     }
-    
+
     // Check if user has Manage Guild permission
     if (member.permissions.has(PermissionFlagsBits.ManageGuild)) {
         return { allowed: true, reason: 'Manage Guild' };
     }
-    
+
     // Check DJ role
     if (!isDJUser(member, guildId)) {
         return { allowed: false, reason: 'DJ role required' };
     }
-    
+
     // Check if user is the requester of current track
     if (player && player.currentTrack) {
         const requesterId = player.currentTrack.info.requester?.id;
@@ -35,7 +35,7 @@ function checkMusicPermission(interaction, player) {
             return { allowed: true, reason: 'Track requester' };
         }
     }
-    
+
     // User has DJ role or DJ mode is disabled
     return { allowed: true, reason: 'DJ role' };
 }
@@ -49,12 +49,12 @@ function checkMusicPermission(interaction, player) {
 function checkCommandPermission(interaction, commandName) {
     const member = interaction.member;
     const guildId = interaction.guild.id;
-    
+
     // Check if user is administrator (always allowed)
     if (member.permissions.has(PermissionFlagsBits.Administrator)) {
         return { allowed: true, reason: 'Administrator' };
     }
-    
+
     // Check DJ role for restricted commands
     const { isCommandRestricted } = require('./djSettings');
     if (isCommandRestricted(commandName, guildId)) {
@@ -62,7 +62,7 @@ function checkCommandPermission(interaction, commandName) {
             return { allowed: false, reason: 'DJ role required for this command' };
         }
     }
-    
+
     return { allowed: true, reason: 'Allowed' };
 }
 
@@ -75,11 +75,11 @@ function checkCommandPermission(interaction, commandName) {
  */
 function checkChannelPermission(commandName, channelId, guildId) {
     const { isChannelAllowed } = require('./djSettings');
-    
+
     if (!isChannelAllowed(commandName, channelId, guildId)) {
         return { allowed: false, reason: 'Command not allowed in this channel' };
     }
-    
+
     return { allowed: true, reason: 'Allowed' };
 }
 
@@ -87,4 +87,12 @@ module.exports = {
     checkMusicPermission,
     checkCommandPermission,
     checkChannelPermission
+};
+
+module.exports.denial = (source, name) => {
+    const command = name === 'leave' ? 'disconnect' : name;
+    const dj = checkCommandPermission(source, command);
+    if (!dj.allowed) return dj.reason;
+    const channel = checkChannelPermission(command, source.channelId, source.guild.id);
+    return channel.allowed ? null : channel.reason;
 };

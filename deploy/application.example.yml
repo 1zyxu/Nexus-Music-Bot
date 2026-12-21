@@ -1,0 +1,23 @@
+server:
+  address: 127.0.0.1
+  port: 2333
+lavalink:
+  server:
+    password: ${NEXUS_AUDIO_KEY}
+    sources:
+      youtube: false
+      local: false
+      http: false
+      soundcloud: true
+    opusEncodingQuality: 10
+    resamplingQuality: HIGH
+plugins:
+  youtube:
+    enabled: true
+    allowSearch: true
+    allowDirectVideoIds: true
+    allowDirectPlaylistIds: true
+logging:
+  level:
+    root: INFO
+    lavalink.server.io.RequestLoggingFilter: WARN

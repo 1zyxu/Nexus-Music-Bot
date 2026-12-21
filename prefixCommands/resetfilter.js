@@ -7,18 +7,18 @@ module.exports = {
     name: 'resetfilter',
     async execute(message, args) {
         const { client, member, guild } = message;
-        
+
         if (!member.voice.channel) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(new TextDisplayBuilder().setContent(`${emojis.error} You need to be in a voice channel!`));
-            return message.reply({ components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 });
+            return message.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
         }
 
         const player = client.poru.players.get(guild.id);
         if (!player) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(new TextDisplayBuilder().setContent(`${emojis.error} No music is currently playing!`));
-            return message.reply({ components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 });
+            return message.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
         }
 
         if (!(player.filters instanceof customFilter)) player.filters = new customFilter(player);
@@ -31,7 +31,7 @@ module.exports = {
 
         // Clear and fully reset all filter types
         player.filters.clearFilters();
-        
+
         if (typeof player.filters.setTimescale === 'function') {
             player.filters.setTimescale({ speed: 1.0, pitch: 1.0, rate: 1.0 });
         }
@@ -58,7 +58,7 @@ module.exports = {
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(`${emojis.success} **All Audio Effects Cleared!**\n\nAll filters, voice mods, and surround effects removed.\nRestored to **Studio Reference** audio quality.`)
             );
-        
-        return message.reply({ components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 });
+
+        return message.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
     },
 };

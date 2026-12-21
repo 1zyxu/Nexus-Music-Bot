@@ -20,7 +20,7 @@ class PterodactylClient {
         this.clientBaseURL = panelUrl.replace(/\/$/, '') + '/api/client';
         this.apiKey        = apiKey;
         this.userApiKey    = userApiKey;
-        
+
         this.client = axios.create({
             baseURL: this.baseURL,
             headers: {
@@ -96,4 +96,10 @@ class PterodactylClient {
         }
     }
 
-    
+
+    handleApiError(error) {
+        return new Error('Panel request failed (' + (error.response?.status || error.code || 'offline') + ')');
+    }
+}
+
+module.exports = PterodactylClient;

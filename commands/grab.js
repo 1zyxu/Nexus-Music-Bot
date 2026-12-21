@@ -6,23 +6,23 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('grab')
         .setDescription('Save the current song to your DMs'),
-    
+
     async execute(interaction) {
         const player = interaction.client.poru.players.get(interaction.guildId);
-        
+
         if (!player || !player.currentTrack) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} No music is currently playing!`)
                 );
-            return interaction.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+            return interaction.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
         const track = player.currentTrack;
-        
+
         // Get source emoji
         const getSourceEmoji = () => {
             const uri = track.info.uri || '';
@@ -35,10 +35,10 @@ module.exports = {
 
         const sourceEmoji = getSourceEmoji();
         const duration = formatDuration(track.info.length);
-        
+
         // Create DM message
         const dmContainer = new ContainerBuilder();
-        
+
         const dmSection = new SectionBuilder()
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
@@ -48,7 +48,7 @@ module.exports = {
                     `-# Duration: \`${duration}\``
                 )
             );
-        
+
         // Add thumbnail if available
         const artworkUrl = track.info.artworkUrl || track.info.image;
         if (artworkUrl) {
@@ -62,7 +62,7 @@ module.exports = {
                 console.error('Failed to add thumbnail:', e);
             }
         }
-        
+
         dmContainer
             .addSectionComponents(dmSection)
             .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))
@@ -74,9 +74,9 @@ module.exports = {
         try {
             await interaction.user.send({
                 components: [dmContainer],
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+                flags: MessageFlags.IsComponentsV2
             });
-            
+
             const successContainer = new ContainerBuilder()
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(
@@ -84,10 +84,10 @@ module.exports = {
                         `I've sent **${track.info.title}** to your DMs.`
                     )
                 );
-            
-            return interaction.reply({ 
-                components: [successContainer], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+
+            return interaction.reply({
+                components: [successContainer],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         } catch (error) {
             const errorContainer = new ContainerBuilder()
@@ -97,12 +97,11 @@ module.exports = {
                         `Please enable DMs from server members in your privacy settings.`
                     )
                 );
-            
-            return interaction.reply({ 
-                components: [errorContainer], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+
+            return interaction.reply({
+                components: [errorContainer],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
     },
 };
-

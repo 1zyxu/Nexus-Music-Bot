@@ -8,19 +8,19 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('filter')
         .setDescription('Apply audio filter (equalizer)'),
-    
+
     async execute(interaction) {
         const { client, member, guild } = interaction;
         const isButton = interaction.isButton && interaction.isButton();
-        
+
         if (!member.voice.channel) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} You need to be in a voice channel!`)
                 );
-            return interaction.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral 
+            return interaction.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
@@ -30,9 +30,9 @@ module.exports = {
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} No music is currently playing!`)
                 );
-            return interaction.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral 
+            return interaction.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
@@ -65,9 +65,9 @@ module.exports = {
             .setStyle(ButtonStyle.Danger);
 
         const rows = [
-            new ActionRowBuilder(), 
-            new ActionRowBuilder(), 
-            new ActionRowBuilder(), 
+            new ActionRowBuilder(),
+            new ActionRowBuilder(),
+            new ActionRowBuilder(),
             new ActionRowBuilder()
         ];
 
@@ -101,14 +101,14 @@ module.exports = {
         const replyOptions = {
             components: [container],
             withResponse: true,
-            flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2,
+            flags: MessageFlags.IsComponentsV2,
         };
-        
+
         await interaction.reply(replyOptions);
 
         // Create collector from the interaction channel instead
         if (player.filterCollector) player.filterCollector.stop();
-        
+
         const collector = interaction.channel.createMessageComponentCollector({
             componentType: ComponentType.Button,
             filter: (i) => i.message.interaction?.id === interaction.id,
@@ -122,9 +122,9 @@ module.exports = {
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`${emojis.error} Only the command user can use these buttons!`)
                     );
-                return btnInt.reply({ 
-                    components: [errorContainer], 
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral 
+                return btnInt.reply({
+                    components: [errorContainer],
+                    flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
                 });
             }
 
@@ -138,21 +138,21 @@ module.exports = {
                     if (player._activeFilters) {
                         player._activeFilters = {};
                     }
-                    
+
                     player.filters.clearFilters();
-                    
+
                     // Reset to flat EQ
                     if (typeof player.filters.setEqualizer === 'function') {
                         player.filters.setEqualizer([]);
                     }
-                    
+
                     // Reset timescale
                     if (typeof player.filters.setTimescale === 'function') {
                         player.filters.setTimescale({ speed: 1.0, pitch: 1.0, rate: 1.0 });
                     }
-                    
+
                     await player.filters.updateFilters();
-                    
+
                     const container = new ContainerBuilder()
                         .addTextDisplayComponents(
                             new TextDisplayBuilder().setContent(
@@ -161,7 +161,7 @@ module.exports = {
                         );
                     await btnInt.reply({
                         components: [container],
-                        flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+                        flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
                     });
                 } catch (error) {
                     console.error('Filter reset error:', error);
@@ -173,7 +173,7 @@ module.exports = {
                         );
                     await btnInt.reply({
                         components: [errorContainer],
-                        flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+                        flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
                     });
                 }
                 return;
@@ -181,7 +181,7 @@ module.exports = {
 
             const filterId = btnInt.customId.replace('filter_', '');
             let applied = false;
-            
+
             try {
                 switch (filterId) {
                 case 'nightcore':
@@ -386,22 +386,22 @@ module.exports = {
                     );
                 await btnInt.reply({
                     components: [errorContainer],
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+                    flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
                 });
                 return;
             }
 
             if (applied) {
                 await player.filters.updateFilters();
-                
+
                 // Track this filter in _activeFilters so it persists across tracks
                 if (!player._activeFilters) player._activeFilters = {};
                 player._activeFilters[filterId] = true;
-                
+
                 // Clear conflicting audio states
                 player._voiceMod = 'none';
                 player._surroundProfile = 'none';
-                
+
                 // Get filter description
                 const filterDescriptions = {
                     nightcore: 'Higher pitch and faster tempo',
@@ -421,10 +421,10 @@ module.exports = {
                     pop: 'Balanced pop music EQ',
                     soft: 'Gentle, reduced highs'
                 };
-                
+
                 const description = filterDescriptions[filterId] || 'Audio filter applied';
                 const filterEmoji = filterList.find(f => f.id === filterId)?.label || filterId;
-                
+
                 const container = new ContainerBuilder()
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(
@@ -433,7 +433,7 @@ module.exports = {
                     );
                 await btnInt.reply({
                     components: [container],
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+                    flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
                 });
             }
         });

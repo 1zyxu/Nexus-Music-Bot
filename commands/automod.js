@@ -12,7 +12,7 @@ async function safeInteractionReply(interaction, payload) {
     try {
         // Ensure ephemeral flag is always set
         if (!payload.flags) {
-            payload.flags = MessageFlags.Ephemeral | MessageFlags.IsPersistent | MessageFlags.IsComponentsV2;
+            payload.flags = MessageFlags.Ephemeral | MessageFlags.IsComponentsV2;
         } else if (!(payload.flags & MessageFlags.Ephemeral)) {
             payload.flags |= MessageFlags.Ephemeral;
         }
@@ -36,20 +36,20 @@ async function safeInteractionReply(interaction, payload) {
             isButton: interaction.isButton?.(),
             isSelectMenu: interaction.isStringSelectMenu?.()
         });
-        
+
         // Try to delete the original message and send a new ephemeral reply
         try {
             if (interaction.message && !interaction.message.flags.has(MessageFlags.Ephemeral)) {
                 await interaction.message.delete().catch(() => {});
             }
-            
+
             return await interaction.followUp({
                 ...payload,
-                flags: MessageFlags.Ephemeral | MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+                flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2
             });
         } catch (followUpError) {
             console.error('FollowUp also failed:', followUpError);
-            
+
             // Last resort: try channel.send
             try {
                 return await interaction.channel.send({
@@ -78,7 +78,7 @@ module.exports = {
                 );
             return interaction.reply({
                 components: [container],
-                flags: MessageFlags.Ephemeral | MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+                flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2
             });
         }
 
@@ -137,39 +137,39 @@ async function showMainMenu(interaction) {
             .setCustomId(`automod_action_${interaction.user.id}`)
             .setPlaceholder('Select AutoMod Action')
             .addOptions([
-                { 
-                    label: 'View Active Rules', 
-                    description: 'Display all AutoMod rules with detailed information', 
+                {
+                    label: 'View Active Rules',
+                    description: 'Display all AutoMod rules with detailed information',
                     value: 'list'
                 },
-                { 
-                    label: 'Block Keywords', 
-                    description: 'Create custom keyword filters (profanity, spam, etc)', 
+                {
+                    label: 'Block Keywords',
+                    description: 'Create custom keyword filters (profanity, spam, etc)',
                     value: 'keyword'
                 },
-                { 
-                    label: 'Import Badwords List', 
-                    description: 'Use pre-configured profanity filter (200+ words)', 
+                {
+                    label: 'Import Badwords List',
+                    description: 'Use pre-configured profanity filter (200+ words)',
                     value: 'badwords'
                 },
-                { 
-                    label: 'Block Links', 
-                    description: 'Prevent Discord invites, scams, and unwanted links', 
+                {
+                    label: 'Block Links',
+                    description: 'Prevent Discord invites, scams, and unwanted links',
                     value: 'links'
                 },
-                { 
-                    label: 'Media Only Channels', 
-                    description: 'Restrict channels to images/videos only', 
+                {
+                    label: 'Media Only Channels',
+                    description: 'Restrict channels to images/videos only',
                     value: 'media'
                 },
-                { 
-                    label: 'Channel Exemptions', 
-                    description: 'Allow specific channels to bypass rules', 
+                {
+                    label: 'Channel Exemptions',
+                    description: 'Allow specific channels to bypass rules',
                     value: 'exemptions'
                 },
-                { 
-                    label: 'Manage Rules', 
-                    description: 'Edit, toggle, or delete existing rules', 
+                {
+                    label: 'Manage Rules',
+                    description: 'Edit, toggle, or delete existing rules',
                     value: 'manage'
                 }
             ]);
@@ -187,7 +187,7 @@ async function showMainMenu(interaction) {
         const method = interaction.replied || interaction.deferred ? 'editReply' : 'reply';
         const response = await interaction[method]({
             components: [container],
-            flags: MessageFlags.Ephemeral | MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+            flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2
         });
 
         // Store interaction info
@@ -206,11 +206,11 @@ async function showMainMenu(interaction) {
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(`${emojis.error} Failed to load AutoMod\n-# ${error.message}`)
             );
-        
+
         const method = interaction.replied || interaction.deferred ? 'editReply' : 'reply';
         await interaction[method]({
             components: [container],
-            flags: MessageFlags.Ephemeral | MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+            flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2
         }).catch(() => {});
     }
 }
@@ -251,16 +251,16 @@ async function showRulesList(interaction) {
                 const statusText = rule.enabled ? 'Enabled' : 'Disabled';
                 const keywords = rule.triggerMetadata?.keywordFilter || [];
                 const keywordCount = keywords.length;
-                
+
                 // Censor keywords in preview
                 const censorWord = (word) => {
                     if (word.length <= 2) return word;
                     return word[0] + '*'.repeat(Math.min(word.length - 2, 2)) + word[word.length - 1];
                 };
-                
+
                 const previewKeywords = keywords.slice(0, 3).map(censorWord);
                 const preview = keywordCount > 0 ? `\n**Blocks:** ${keywordCount} keyword${keywordCount > 1 ? 's' : ''} (${previewKeywords.join(', ')}${keywordCount > 3 ? '...' : ''})` : '';
-                
+
                 container.addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(
                         `**${i + 1}. ${rule.name}** ${status}\n` +
@@ -284,7 +284,7 @@ async function showRulesList(interaction) {
 
         await safeInteractionReply(interaction, {
             components: [container],
-            flags: MessageFlags.Ephemeral | MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+            flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2
         });
 
     } catch (error) {
@@ -329,18 +329,18 @@ async function promptKeyword(interaction) {
 
         await safeInteractionReply(interaction, {
             components: [container],
-            flags: MessageFlags.Ephemeral | MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+            flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2
         });
 
         // Wait for message
         const filter = m => m.author.id === interaction.user.id;
         const collected = await interaction.channel.awaitMessages({ filter, max: 1, time: 60000, errors: ['time'] });
         const input = collected.first().content.trim();
-        
+
         await collected.first().delete().catch(() => {});
 
         // Parse keywords (support both single and comma-separated)
-        const keywords = input.includes(',') 
+        const keywords = input.includes(',')
             ? input.split(',').map(k => k.trim()).filter(k => k.length > 0)
             : [input];
 
@@ -358,7 +358,7 @@ async function promptKeyword(interaction) {
         } else {
             console.error('Prompt Keyword Error:', error);
         }
-        
+
         if (error.message === 'time' || error.code === 'time' || error.size === 0 || (error instanceof Map && error.size === 0)) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
@@ -368,7 +368,7 @@ async function promptKeyword(interaction) {
                         `Please try again`
                     )
                 );
-            
+
             const buttons = new ActionRowBuilder().addComponents(
                 new ButtonBuilder()
                     .setCustomId(`automod_keyword_${interaction.user.id}`)
@@ -390,12 +390,12 @@ async function promptKeyword(interaction) {
                 // Use editReply since we already used update()
                 await interaction.editReply({
                     components: [container],
-                    flags: MessageFlags.Ephemeral | MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+                    flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2
                 }).catch(async (editError) => {
                     // If editReply fails, try followUp
                     await interaction.followUp({
                         components: [container],
-                        flags: MessageFlags.Ephemeral | MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+                        flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2
                     }).catch(() => {});
                 });
             } catch (replyError) {
@@ -451,7 +451,7 @@ async function showKeywordConfirmation(interaction, keywords) {
 
         await safeInteractionReply(interaction, {
             components: [container],
-            flags: MessageFlags.Ephemeral | MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+            flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2
         });
 
     } catch (error) {
@@ -463,7 +463,7 @@ async function showKeywordConfirmation(interaction, keywords) {
 async function confirmKeywords(interaction) {
     try {
         const keywords = activeInteractions.get(`keywords_${interaction.user.id}`);
-        
+
         if (!keywords) {
             throw new Error('Session expired. Please try again');
         }
@@ -481,7 +481,7 @@ async function confirmKeywords(interaction) {
 async function importBadwords(interaction) {
     try {
         const badwordsPath = path.join(__dirname, '..', 'badwords.txt');
-        
+
         if (!fs.existsSync(badwordsPath)) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
@@ -508,7 +508,7 @@ async function importBadwords(interaction) {
 
             return await safeInteractionReply(interaction, {
                 components: [container],
-                flags: MessageFlags.Ephemeral | MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+                flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2
             });
         }
 
@@ -561,7 +561,7 @@ async function importBadwords(interaction) {
 
         await safeInteractionReply(interaction, {
             components: [container],
-            flags: MessageFlags.Ephemeral | MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+            flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2
         });
 
         // Store keywords for confirmation
@@ -576,7 +576,7 @@ async function importBadwords(interaction) {
 async function confirmBadwords(interaction) {
     try {
         const keywords = activeInteractions.get(`badwords_${interaction.user.id}`);
-        
+
         if (!keywords) {
             throw new Error('Session expired. Please try again');
         }
@@ -639,7 +639,7 @@ async function showLinksMenu(interaction) {
 
         await safeInteractionReply(interaction, {
             components: [container],
-            flags: MessageFlags.Ephemeral | MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+            flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2
         });
 
     } catch (error) {
@@ -681,15 +681,15 @@ async function createLinkRule(interaction, type) {
             enabled: true,
             eventType: 1, // Message send
             triggerType: 4, // KEYWORD (updated to new Discord API)
-            triggerMetadata: { 
+            triggerMetadata: {
                 keywordFilter: limitedKeywords,
                 allowList: []
             },
-            actions: [{ 
+            actions: [{
                 type: 1, // Block message
-                metadata: { 
-                    customMessage: 'Links are not allowed in this server' 
-                } 
+                metadata: {
+                    customMessage: 'Links are not allowed in this server'
+                }
             }]
         });
 
@@ -732,7 +732,7 @@ async function createLinkRule(interaction, type) {
 
         await safeInteractionReply(interaction, {
             components: [container],
-            flags: MessageFlags.Ephemeral | MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+            flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2
         });
 
     } catch (error) {
@@ -776,7 +776,7 @@ async function createKeywordRule(interaction, keywords, customName = null) {
 
             return await safeInteractionReply(interaction, {
                 components: [container],
-                flags: MessageFlags.Ephemeral | MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+                flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2
             });
         }
 
@@ -818,7 +818,7 @@ async function createKeywordRule(interaction, keywords, customName = null) {
 
             return await safeInteractionReply(interaction, {
                 components: [container],
-                flags: MessageFlags.Ephemeral | MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+                flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2
             });
         }
 
@@ -834,7 +834,7 @@ async function createKeywordRule(interaction, keywords, customName = null) {
 
         // Discord has a limit of 1000 keywords per rule
         const limitedKeywords = finalKeywords.slice(0, 1000);
-        
+
         if (finalKeywords.length > 1000) {
             console.warn(`[AutoMod] Keyword list truncated from ${finalKeywords.length} to 1000 (Discord limit)`);
         }
@@ -845,15 +845,15 @@ async function createKeywordRule(interaction, keywords, customName = null) {
             enabled: true,
             eventType: 1, // Message send
             triggerType: 4, // KEYWORD (updated to new Discord API)
-            triggerMetadata: { 
+            triggerMetadata: {
                 keywordFilter: limitedKeywords,
                 allowList: []
             },
-            actions: [{ 
+            actions: [{
                 type: 1, // Block message
-                metadata: { 
-                    customMessage: 'This message was blocked by AutoMod' 
-                } 
+                metadata: {
+                    customMessage: 'This message was blocked by AutoMod'
+                }
             }]
         });
 
@@ -906,7 +906,7 @@ async function createKeywordRule(interaction, keywords, customName = null) {
 
         await safeInteractionReply(interaction, {
             components: [container],
-            flags: MessageFlags.Ephemeral | MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+            flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2
         });
 
     } catch (error) {
@@ -941,7 +941,7 @@ async function showManageMenu(interaction) {
 
             return await safeInteractionReply(interaction, {
                 components: [container],
-                flags: MessageFlags.Ephemeral | MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+                flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2
             });
         }
 
@@ -967,10 +967,10 @@ async function showManageMenu(interaction) {
             ...rulesArray.map((rule, index) => {
                 let label = rule.name || `Rule ${index + 1}`;
                 if (label.length > 90) label = label.substring(0, 87) + '...';
-                
+
                 const keywords = rule.triggerMetadata?.keywordFilter || [];
                 const desc = keywords.length > 0 ? `${keywords.length} keywords` : 'View details';
-                
+
                 return {
                     label: `${index + 1}. ${label}`,
                     description: desc,
@@ -1001,7 +1001,7 @@ async function showManageMenu(interaction) {
 
         await safeInteractionReply(interaction, {
             components: [container],
-            flags: MessageFlags.Ephemeral | MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+            flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2
         });
 
     } catch (error) {
@@ -1062,7 +1062,7 @@ async function showRuleDetails(interaction, ruleId) {
 
         await safeInteractionReply(interaction, {
             components: [container],
-            flags: MessageFlags.Ephemeral | MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+            flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2
         });
 
     } catch (error) {
@@ -1109,7 +1109,7 @@ async function toggleRule(interaction, ruleId) {
 
         await safeInteractionReply(interaction, {
             components: [container],
-            flags: MessageFlags.Ephemeral | MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+            flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2
         });
 
     } catch (error) {
@@ -1162,7 +1162,7 @@ async function confirmDeleteRule(interaction, ruleId) {
 
         await safeInteractionReply(interaction, {
             components: [container],
-            flags: MessageFlags.Ephemeral | MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+            flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2
         });
 
     } catch (error) {
@@ -1175,13 +1175,13 @@ async function deleteRule(interaction, ruleId) {
     try {
         const rule = await interaction.guild.autoModerationRules.fetch(ruleId);
         const ruleName = rule.name;
-        
+
         await interaction.guild.autoModerationRules.delete(ruleId);
 
         // Clean up saved data if this was a custom rule
         const { deleteCustomKeywords } = require('../helpers/automodData');
         const { customKeywords, ruleName: savedRuleName } = getCustomKeywords(interaction.guild.id);
-        
+
         if (savedRuleName === ruleName) {
             deleteCustomKeywords(interaction.guild.id);
             // Saved data cleaned up
@@ -1215,7 +1215,7 @@ async function deleteRule(interaction, ruleId) {
 
         await safeInteractionReply(interaction, {
             components: [container],
-            flags: MessageFlags.Ephemeral | MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+            flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2
         });
 
     } catch (error) {
@@ -1265,7 +1265,7 @@ async function clearAllRules(interaction) {
 
         await safeInteractionReply(interaction, {
             components: [container],
-            flags: MessageFlags.Ephemeral | MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+            flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2
         });
 
     } catch (error) {
@@ -1277,11 +1277,11 @@ async function clearAllRules(interaction) {
 async function confirmClearAll(interaction) {
     try {
         const rules = await interaction.guild.autoModerationRules.fetch();
-        
+
         // Delete rules one by one with error handling
         let deletedCount = 0;
         let errorCount = 0;
-        
+
         for (const rule of rules.values()) {
             try {
                 await interaction.guild.autoModerationRules.delete(rule.id);
@@ -1297,7 +1297,7 @@ async function confirmClearAll(interaction) {
             }
         }
 
-        const statusText = errorCount > 0 
+        const statusText = errorCount > 0
             ? `**Deleted:** ${deletedCount} rule(s)\n**Failed:** ${errorCount} rule(s)\n\nMost AutoMod rules have been removed`
             : `**Deleted:** ${deletedCount} rule(s)\n\nAll AutoMod rules have been removed`;
 
@@ -1326,7 +1326,7 @@ async function confirmClearAll(interaction) {
 
         await safeInteractionReply(interaction, {
             components: [container],
-            flags: MessageFlags.Ephemeral | MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+            flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2
         });
 
     } catch (error) {
@@ -1373,14 +1373,14 @@ async function showMediaOnlyMenu(interaction) {
 
         await safeInteractionReply(interaction, {
             components: [container],
-            flags: MessageFlags.Ephemeral | MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+            flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2
         });
 
         // Wait for channel input
         const filter = m => m.author.id === interaction.user.id;
         const collected = await interaction.channel.awaitMessages({ filter, max: 1, time: 60000, errors: ['time'] });
         const input = collected.first().content.trim();
-        
+
         await collected.first().delete().catch(() => {});
 
         // Parse channel ID from mention or direct ID
@@ -1402,7 +1402,7 @@ async function showMediaOnlyMenu(interaction) {
                         `You didn't reply within 60 seconds`
                     )
                 );
-            
+
             const buttons = new ActionRowBuilder().addComponents(
                 new ButtonBuilder()
                     .setCustomId(`automod_home_${interaction.user.id}`)
@@ -1414,7 +1414,7 @@ async function showMediaOnlyMenu(interaction) {
 
             await interaction.editReply({
                 components: [container],
-                flags: MessageFlags.Ephemeral | MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+                flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2
             }).catch(() => {});
         } else {
             await handleError(interaction, error);
@@ -1427,7 +1427,7 @@ async function createMediaOnlyRule(interaction, channel) {
         // Check if there's already a keyword rule (Discord only allows 1)
         const rules = await interaction.guild.autoModerationRules.fetch();
         const keywordRule = rules.find(r => r.triggerType === 4);
-        
+
         if (keywordRule) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
@@ -1467,7 +1467,7 @@ async function createMediaOnlyRule(interaction, channel) {
 
             return await safeInteractionReply(interaction, {
                 components: [container],
-                flags: MessageFlags.Ephemeral | MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+                flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2
             });
         }
 
@@ -1478,15 +1478,15 @@ async function createMediaOnlyRule(interaction, channel) {
             enabled: true,
             eventType: 1, // Message send
             triggerType: 4, // KEYWORD
-            triggerMetadata: { 
+            triggerMetadata: {
                 keywordFilter: ['*'], // Block everything
                 allowList: []
             },
-            actions: [{ 
+            actions: [{
                 type: 1, // Block message
-                metadata: { 
-                    customMessage: `This channel is for media only. Please upload images, videos, or files.` 
-                } 
+                metadata: {
+                    customMessage: `This channel is for media only. Please upload images, videos, or files.`
+                }
             }],
             exemptChannels: [channel.id] // This won't work as expected, need different approach
         });
@@ -1524,12 +1524,12 @@ async function createMediaOnlyRule(interaction, channel) {
 
         await safeInteractionReply(interaction, {
             components: [container],
-            flags: MessageFlags.Ephemeral | MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+            flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2
         });
 
     } catch (error) {
         console.error('Create Media Only Rule Error:', error);
-        
+
         // Handle specific Discord API error
         if (error.code === 50035 && error.message.includes('AUTO_MODERATION_MAX_RULES_OF_TYPE_EXCEEDED')) {
             const container = new ContainerBuilder()
@@ -1556,10 +1556,10 @@ async function createMediaOnlyRule(interaction, channel) {
 
             return await safeInteractionReply(interaction, {
                 components: [container],
-                flags: MessageFlags.Ephemeral | MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+                flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2
             });
         }
-        
+
         await handleError(interaction, error);
     }
 }
@@ -1597,7 +1597,7 @@ async function showExemptionsMenu(interaction) {
 
             return await safeInteractionReply(interaction, {
                 components: [container],
-                flags: MessageFlags.Ephemeral | MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+                flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2
             });
         }
 
@@ -1664,7 +1664,7 @@ async function showExemptionsMenu(interaction) {
 
         await safeInteractionReply(interaction, {
             components: [container],
-            flags: MessageFlags.Ephemeral | MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+            flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2
         });
 
     } catch (error) {
@@ -1742,7 +1742,7 @@ async function showExemptChannelPrompt(interaction, ruleId) {
 
         await safeInteractionReply(interaction, {
             components: [container],
-            flags: MessageFlags.Ephemeral | MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+            flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2
         });
 
     } catch (error) {
@@ -1758,7 +1758,7 @@ async function addMultipleChannelExemptions(interaction, ruleId, channelIds) {
 
         // Filter out already exempt channels
         const newChannels = channelIds.filter(id => !exemptChannels.includes(id));
-        
+
         if (newChannels.length === 0) {
             throw new Error('All selected channels are already exempt from this rule');
         }
@@ -1820,7 +1820,7 @@ async function addMultipleChannelExemptions(interaction, ruleId, channelIds) {
 
         await safeInteractionReply(interaction, {
             components: [container],
-            flags: MessageFlags.Ephemeral | MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+            flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2
         });
 
     } catch (error) {
@@ -1885,7 +1885,7 @@ async function clearChannelExemptions(interaction, ruleId) {
 
         await safeInteractionReply(interaction, {
             components: [container],
-            flags: MessageFlags.Ephemeral | MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+            flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2
         });
 
     } catch (error) {
@@ -1896,7 +1896,7 @@ async function clearChannelExemptions(interaction, ruleId) {
 
 async function handleError(interaction, error) {
     console.error('AutoMod Error:', error);
-    
+
     // Try to delete non-ephemeral message if it exists
     try {
         if (interaction.message && !interaction.message.flags.has(MessageFlags.Ephemeral)) {
@@ -1930,7 +1930,7 @@ async function handleError(interaction, error) {
 
     await safeInteractionReply(interaction, {
         components: [container],
-        flags: MessageFlags.Ephemeral | MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+        flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2
     }).catch(() => {});
 }
 
@@ -1942,7 +1942,7 @@ module.exports.handleAutomodInteraction = async function(interaction) {
     // Extract userId from customId (it's always after the second underscore)
     const parts = interaction.customId.split('_');
     let userId = null;
-    
+
     // Find userId in the customId parts
     for (let i = 0; i < parts.length; i++) {
         if (parts[i].length === 18 || parts[i].length === 19) { // Discord user IDs are 18-19 digits
@@ -1950,7 +1950,7 @@ module.exports.handleAutomodInteraction = async function(interaction) {
             break;
         }
     }
-    
+
     // Validate user owns this interaction
     if (userId && interaction.user.id !== userId) return false;
 
@@ -1973,9 +1973,9 @@ module.exports.handleAutomodInteraction = async function(interaction) {
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`${emojis.automod} AutoMod closed`)
                     );
-                await interaction.update({ 
+                await interaction.update({
                     components: [container],
-                    flags: MessageFlags.Ephemeral | MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+                    flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2
                 });
                 activeInteractions.delete(interaction.user.id);
             }

@@ -21,10 +21,10 @@ module.exports = {
                 .setRequired(true)
                 .setAutocomplete(true)
         ),
-    
+
     async autocomplete(interaction) {
         const focusedOption = interaction.options.getFocused(true);
-        
+
         if (focusedOption.name === 'name') {
             const userId = interaction.user.id;
             const focusedValue = focusedOption.value;
@@ -43,23 +43,23 @@ module.exports = {
                     .map((playlist) => playlist.name)
                     .filter((name) => name.toLowerCase().includes(focusedValue.toLowerCase()))
                     .map((name) => ({ name: name.length > 100 ? name.slice(0, 97) + '...' : name, value: name }));
-                
+
                 return interaction.respond(filteredChoices.slice(0, 25));
             } catch (error) {
                 console.error('Playlist autocomplete error:', error);
                 return interaction.respond([]);
             }
         }
-        
+
         if (focusedOption.name === 'search') {
             const { client } = interaction;
             const focusedValue = focusedOption.value;
 
             if (focusedValue.toLowerCase().includes('spotify') || focusedValue.toLowerCase().includes('youtube')) {
                 const truncatedUrl = focusedValue.length > 60 ? focusedValue.slice(0, 57) + '...' : focusedValue;
-                return interaction.respond([{ 
-                    name: `Add: ${truncatedUrl}`, 
-                    value: focusedValue 
+                return interaction.respond([{
+                    name: `Add: ${truncatedUrl}`,
+                    value: focusedValue
                 }]);
             }
 
@@ -98,25 +98,25 @@ module.exports = {
 
     async execute(interaction) {
         const { client } = interaction;
-        
+
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-        
+
         const playlistName = interaction.options.getString('name');
         const query = interaction.options.getString('search');
         const userId = interaction.user.id;
 
-        const playlist = await Playlist.findOne({ 
-            where: { userId, name: playlistName } 
+        const playlist = await Playlist.findOne({
+            where: { userId, name: playlistName }
         });
-        
+
         if (!playlist) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} Playlist **${playlistName}** not found!`)
                 );
-            return interaction.editReply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+            return interaction.editReply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2
             });
         }
 
@@ -126,9 +126,9 @@ module.exports = {
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} Could not find that song!`)
                 );
-            return interaction.editReply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+            return interaction.editReply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2
             });
         }
 
@@ -150,12 +150,10 @@ module.exports = {
                     `${emojis.success} Added **[${track.info.title}](${track.info.uri})** to playlist **${playlistName}**!`
                 )
             );
-        
-        return interaction.editReply({ 
-            components: [container], 
-            flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+
+        return interaction.editReply({
+            components: [container],
+            flags: MessageFlags.IsComponentsV2
         });
     },
 };
-
-

@@ -10,7 +10,7 @@ module.exports = {
 
     async execute(interaction) {
         const { client, member, guild } = interaction;
-        
+
         if (!member.voice.channel) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
@@ -19,11 +19,11 @@ module.exports = {
                         `You need to be in a voice channel to use this command.`
                     )
                 );
-            return interaction.reply({ components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+            return interaction.reply({ components: [container], flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
         }
 
         const player = client.poru.players.get(guild.id);
-        
+
         if (!player) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
@@ -32,7 +32,7 @@ module.exports = {
                         `There is no music currently playing.`
                     )
                 );
-            return interaction.reply({ components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+            return interaction.reply({ components: [container], flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
         }
 
         if (member.voice.channel.id !== player.voiceChannel) {
@@ -43,13 +43,13 @@ module.exports = {
                         `You must be in the same voice channel as the bot.`
                     )
                 );
-            return interaction.reply({ components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+            return interaction.reply({ components: [container], flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
         }
 
         // Check DJ role and permissions
         const { checkMusicPermission } = require('../helpers/permissionChecker');
         const permCheck = checkMusicPermission(interaction, player);
-        
+
         if (!permCheck.allowed) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
@@ -59,7 +59,7 @@ module.exports = {
                         `-# Only DJ role members, track requesters, or admins can control music.`
                     )
                 );
-            return interaction.reply({ components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+            return interaction.reply({ components: [container], flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
         }
 
         if (!player.currentTrack) {
@@ -70,13 +70,13 @@ module.exports = {
                         `There is no track currently playing to skip.`
                     )
                 );
-            return interaction.reply({ components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+            return interaction.reply({ components: [container], flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
         }
 
         // Unified spam detection
         const { checkSpam } = require('../helpers/spamDetection');
         const spamCheck = checkSpam(interaction.user.id, 'skip', player);
-        
+
         if (!spamCheck.allowed) {
             if (spamCheck.isSpammer) {
                 const container = new ContainerBuilder()
@@ -87,12 +87,12 @@ module.exports = {
                             `-# Spamming buttons or commands will result in longer cooldowns.`
                         )
                     );
-                return interaction.reply({ 
-                    components: [container], 
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+                return interaction.reply({
+                    components: [container],
+                    flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
                 });
             } else {
-                return interaction.deferReply({ flags: MessageFlags.Ephemeral }).then(() => 
+                return interaction.deferReply({ flags: MessageFlags.Ephemeral }).then(() =>
                     interaction.deleteReply().catch(() => {})
                 );
             }
@@ -100,9 +100,9 @@ module.exports = {
 
         const { SeparatorBuilder, SeparatorSpacingSize } = require('discord.js');
         const trackTitle = player.currentTrack?.info?.title || 'Unknown Track';
-        
+
         player.skip();
-        
+
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
@@ -116,8 +116,7 @@ module.exports = {
                     `-# Skipped by: \`${interaction.user.username}\``
                 )
             );
-        
-        return interaction.reply({ components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 });
+
+        return interaction.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
     },
 };
-

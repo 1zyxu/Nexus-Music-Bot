@@ -13,10 +13,10 @@ module.exports = {
                 .setMinValue(1)
                 .setMaxValue(600)
         ),
-    
+
     async execute(interaction) {
         const player = interaction.client.poru.players.get(interaction.guild.id);
-        
+
         if (!player || !player.currentTrack) {
             return interaction.reply({
                 content: `${emojis.error} Nothing is currently playing.`,
@@ -27,7 +27,7 @@ module.exports = {
         // Check DJ role and permissions
         const { checkMusicPermission } = require('../helpers/permissionChecker');
         const permCheck = checkMusicPermission(interaction, player);
-        
+
         if (!permCheck.allowed) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
@@ -37,12 +37,12 @@ module.exports = {
                         `-# Only DJ role members, track requesters, or admins can control music.`
                     )
                 );
-            return interaction.reply({ components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+            return interaction.reply({ components: [container], flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
         }
 
         const seconds = interaction.options.getInteger('seconds');
         const newPosition = Math.max(0, player.position - (seconds * 1000));
-        
+
         player.seek(newPosition);
 
         const { SeparatorBuilder, SeparatorSpacingSize } = require('discord.js');
@@ -62,7 +62,7 @@ module.exports = {
 
         await interaction.reply({
             components: [container],
-            flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+            flags: MessageFlags.IsComponentsV2
         });
     },
 };

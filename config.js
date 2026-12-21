@@ -19,7 +19,7 @@ let raw;
 try {
     raw = yaml.load(fs.readFileSync(configPath, 'utf8'));
 } catch (err) {
-    console.error('\x1b[31m[Config]\x1b[0m Failed to parse config.yml:', err.message);
+    console.error('\x1b[31m[Config]\x1b[0m Failed to parse config.yml:', 'Check YAML syntax.');
     process.exit(1);
 }
 
@@ -51,7 +51,7 @@ module.exports = {
     },
 
     // Lavalink — nodes array for Poru
-    LAVALINK_NODES: (raw.lavalink?.nodes || []).map((n, i) => ({
+    LAVALINK_NODES: process.env.NEXUS_AUDIO_KEY ? [{ name: "Nexus", host: "127.0.0.1", port: 2333, password: process.env.NEXUS_AUDIO_KEY, secure: false }] : (raw.lavalink?.nodes || []).map((n, i) => ({
         name:     n.name     || `Node-${i + 1}`,
         host:     n.host     || 'localhost',
         port:     Number(n.port) || 2333,

@@ -6,25 +6,25 @@ module.exports = {
     name: 'loop',
     async execute(message, args) {
         const { client, member, guild } = message;
-        
+
         if (!member.voice.channel) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(new TextDisplayBuilder().setContent(`${emojis.error} You need to be in a voice channel!`));
-            return message.reply({ components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 });
+            return message.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
         }
 
         const player = client.poru.players.get(guild.id);
-        
+
         if (!player) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(new TextDisplayBuilder().setContent(`${emojis.error} No music is currently playing!`));
-            return message.reply({ components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 });
+            return message.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
         }
 
         if (member.voice.channel.id !== player.voiceChannel) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(new TextDisplayBuilder().setContent(`${emojis.error} You must be in the same voice channel as the bot!`));
-            return message.reply({ components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 });
+            return message.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
         }
 
         const mode = args[0]?.toLowerCase();
@@ -40,7 +40,7 @@ module.exports = {
                         `Usage: \`@${client.user.username} loop <off|track|queue>\``
                     )
                 );
-            return message.reply({ components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 });
+            return message.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
         }
 
         if (mode === 'off' || mode === 'none') {
@@ -61,7 +61,7 @@ module.exports = {
         if (player.nowPlayingMessage && player.nowPlayingMessage.editable) {
             try {
                 const queueEmpty = !player.queue || player.queue.length === 0;
-                
+
                 const updatedRow = new ActionRowBuilder().addComponents(
                     new ButtonBuilder()
                         .setCustomId('music_pause_resume')
@@ -89,9 +89,9 @@ module.exports = {
                         .setStyle(ButtonStyle.Danger)
                         .setDisabled(false)
                 );
-                
+
                 const currentComponents = player.nowPlayingMessage.components;
-                await player.nowPlayingMessage.edit({ 
+                await player.nowPlayingMessage.edit({
                     components: [currentComponents[0], updatedRow]
                 });
             } catch (e) {
@@ -108,7 +108,7 @@ module.exports = {
 
         const container = new ContainerBuilder()
             .addTextDisplayComponents(new TextDisplayBuilder().setContent(loopText));
-        const sentMessage = await message.reply({ components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 });
+        const sentMessage = await message.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
         player._lastLoopMessage = sentMessage;
     },
 };

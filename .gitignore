@@ -1,6 +1,5 @@
 # Dependencies
 node_modules/
-package-lock.json
 yarn.lock
 
 # Configuration (contains tokens — never commit this)
@@ -47,3 +46,7 @@ data/
 Lavalink/
 Lavalink.jar
 application.yml
+
+dist/
+*.class
+server.jar

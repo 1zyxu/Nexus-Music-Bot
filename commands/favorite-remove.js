@@ -46,7 +46,7 @@ module.exports = {
                 .setRequired(true)
                 .setAutocomplete(true)
         ),
-    
+
     async autocomplete(interaction) {
         const userId = interaction.user.id;
         const focusedValue = interaction.options.getFocused();
@@ -65,7 +65,7 @@ module.exports = {
                     name: name.length > 100 ? name.slice(0, 97) + '...' : name,
                     value: String(name).slice(0, 100),
                 }));
-            
+
             return interaction.respond(filteredChoices.slice(0, 25));
         } catch (error) {
             console.error('Favorite autocomplete error:', error);
@@ -75,7 +75,7 @@ module.exports = {
 
     async execute(interaction) {
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-        
+
         const userId = interaction.user.id;
         const name = interaction.options.getString('name');
 
@@ -90,9 +90,9 @@ module.exports = {
                         `Could not find that song in your favorites.`
                     )
                 );
-            return interaction.editReply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+            return interaction.editReply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
@@ -114,12 +114,10 @@ module.exports = {
                     `-# Remaining: \`${favorites.length}/50\` favorites`
                 )
             );
-        
-        return interaction.editReply({ 
-            components: [container], 
-            flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+
+        return interaction.editReply({
+            components: [container],
+            flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
         });
     },
 };
-
-

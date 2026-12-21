@@ -7,18 +7,18 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('resetfilter')
         .setDescription('Remove all audio effects and restore studio-quality sound'),
-    
+
     async execute(interaction) {
         const { client, member, guild } = interaction;
-        
+
         if (!member.voice.channel) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} You need to be in a voice channel!`)
                 );
-            return interaction.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+            return interaction.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
@@ -28,9 +28,9 @@ module.exports = {
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} No music is currently playing!`)
                 );
-            return interaction.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+            return interaction.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
@@ -41,7 +41,7 @@ module.exports = {
 
             // 1. Clear all Lavalink filters
             player.filters.clearFilters();
-            
+
             // 2. Explicitly reset each filter type with proper default values
             if (typeof player.filters.setEqualizer === 'function') {
                 player.filters.setEqualizer(PREMIUM_STUDIO_EQ);
@@ -64,7 +64,7 @@ module.exports = {
                     rightToLeft: 0.0, rightToRight: 1.0
                 });
             }
-            
+
             await player.filters.updateFilters();
 
             // 3. Reset ALL tracked audio state
@@ -81,7 +81,7 @@ module.exports = {
                 );
             return interaction.reply({
                 components: [container],
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
@@ -93,10 +93,10 @@ module.exports = {
                     `Restored to **Studio Reference** audio quality.`
                 )
             );
-        
+
         await interaction.reply({
             components: [container],
-            flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+            flags: MessageFlags.IsComponentsV2
         });
     },
 };

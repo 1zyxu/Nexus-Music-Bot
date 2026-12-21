@@ -11,14 +11,14 @@ module.exports = {
                 .setDescription('Node name to switch to (leave empty to view stats)')
                 .setRequired(false)
         ),
-    
+
     async execute(interaction) {
         const { client, member } = interaction;
-        
+
         // Check if user is bot owner or has admin permissions
         const isOwner = interaction.user.id === config.OWNER_ID;
         const isAdmin = member.permissions.has('Administrator');
-        
+
         if (!isOwner && !isAdmin) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
@@ -27,9 +27,9 @@ module.exports = {
                         `Only bot owner or administrators can use this command.`
                     )
                 );
-            return interaction.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral 
+            return interaction.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
@@ -55,9 +55,9 @@ module.exports = {
                         `The automatic node selector is not initialized.`
                     )
                 );
-            return interaction.editReply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+            return interaction.editReply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2
             });
         }
 
@@ -72,20 +72,20 @@ module.exports = {
                         `No Lavalink nodes are configured.`
                     )
                 );
-            return interaction.editReply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+            return interaction.editReply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2
             });
         }
 
         let statsText = '## Lavalink Node Statistics\n\n';
-        
+
         for (const node of stats) {
             const isCurrent = currentNode && currentNode.name === node.name;
             const statusEmoji = node.connected ? '●' : '○';
             const currentMarker = isCurrent ? ' **← CURRENT**' : '';
             const pingDisplay = typeof node.ping === 'number' ? `${node.ping}ms` : 'N/A';
-            
+
             statsText += `${statusEmoji} **${node.name}**${currentMarker}\n`;
             statsText += `   • Host: \`${node.host}:${node.port}\`\n`;
             statsText += `   • Ping: \`${pingDisplay}\`\n`;
@@ -104,9 +104,9 @@ module.exports = {
                 )
             );
 
-        return interaction.editReply({ 
-            components: [container], 
-            flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+        return interaction.editReply({
+            components: [container],
+            flags: MessageFlags.IsComponentsV2
         });
     },
 
@@ -119,9 +119,9 @@ module.exports = {
                         `The automatic node selector is not initialized.`
                     )
                 );
-            return interaction.editReply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+            return interaction.editReply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2
             });
         }
 
@@ -141,14 +141,14 @@ module.exports = {
                     )
                 );
 
-            return interaction.editReply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+            return interaction.editReply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2
             });
 
         } catch (error) {
             console.error('Node switch error:', error);
-            
+
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(
@@ -158,9 +158,9 @@ module.exports = {
                     )
                 );
 
-            return interaction.editReply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+            return interaction.editReply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2
             });
         }
     }

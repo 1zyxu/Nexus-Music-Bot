@@ -14,10 +14,10 @@ module.exports = {
                 .setDescription('Share code or Spotify playlist URL to import')
                 .setRequired(true)
         ),
-    
+
     async execute(interaction) {
         const { client, user } = interaction;
-        
+
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
         const codeOrUrl = interaction.options.getString('code');
@@ -40,18 +40,18 @@ module.exports = {
                             `${emojis.error} Invalid share code! Please check the code and try again.`
                         )
                     );
-                return interaction.editReply({ 
-                    components: [container], 
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+                return interaction.editReply({
+                    components: [container],
+                    flags: MessageFlags.IsComponentsV2
                 });
             }
 
             let newPlaylistName = originalPlaylist.name;
 
-            const existing = await Playlist.findOne({ 
-                where: { userId, name: newPlaylistName } 
+            const existing = await Playlist.findOne({
+                where: { userId, name: newPlaylistName }
             });
-            
+
             if (existing) {
                 newPlaylistName = `${newPlaylistName} (Imported)`;
             }
@@ -64,9 +64,9 @@ module.exports = {
                             `${emojis.error} You have reached the maximum playlist limit (**${config.MUSIC.PLAYLIST_LIMIT}** playlists)!`
                         )
                     );
-                return interaction.editReply({ 
-                    components: [container], 
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+                return interaction.editReply({
+                    components: [container],
+                    flags: MessageFlags.IsComponentsV2
                 });
             }
 
@@ -93,9 +93,9 @@ module.exports = {
                     )
                 );
 
-            return interaction.editReply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+            return interaction.editReply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2
             });
         } catch (error) {
             console.error('Playlist import from code failed:', error);
@@ -106,9 +106,9 @@ module.exports = {
                         `Unable to import the playlist. Please try again.`
                     )
                 );
-            return interaction.editReply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+            return interaction.editReply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2
             });
         }
     },
@@ -122,7 +122,7 @@ async function _importFromSpotify(interaction, url) {
         query: url,
         requester: user,
     });
-    
+
     if (!res || res.loadType !== 'PLAYLIST_LOADED' || !res.tracks.length) {
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
@@ -131,19 +131,19 @@ async function _importFromSpotify(interaction, url) {
                     `Unable to load the Spotify playlist. Make sure the URL is valid and the playlist is public.`
                 )
             );
-        return interaction.editReply({ 
-            components: [container], 
-            flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+        return interaction.editReply({
+            components: [container],
+            flags: MessageFlags.IsComponentsV2
         });
     }
 
     const spotifyPlaylistName = res.playlistInfo.name;
     const tracksFromSpotify = res.tracks;
 
-    const existingPlaylist = await Playlist.findOne({ 
-        where: { userId, name: spotifyPlaylistName } 
+    const existingPlaylist = await Playlist.findOne({
+        where: { userId, name: spotifyPlaylistName }
     });
-    
+
     if (existingPlaylist) {
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
@@ -170,9 +170,9 @@ async function _importFromSpotify(interaction, url) {
 
         container.addActionRowComponents(row);
 
-        const reply = await interaction.editReply({ 
-            components: [container], 
-            flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+        const reply = await interaction.editReply({
+            components: [container],
+            flags: MessageFlags.IsComponentsV2
         });
 
         const collector = reply.createMessageComponentCollector({
@@ -193,9 +193,9 @@ async function _importFromSpotify(interaction, url) {
                             `${emojis.success} Overwritten playlist **${spotifyPlaylistName}** with **${tracksFromSpotify.length}** tracks from Spotify!`
                         )
                     );
-                await i.editReply({ 
-                    components: [successContainer], 
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+                await i.editReply({
+                    components: [successContainer],
+                    flags: MessageFlags.IsComponentsV2
                 });
             } else if (i.customId === 'import_copy') {
                 let newName = '';
@@ -221,18 +221,18 @@ async function _importFromSpotify(interaction, url) {
                             `${emojis.success} Created new playlist **${newName}** with **${tracksFromSpotify.length}** tracks from Spotify!`
                         )
                     );
-                await i.editReply({ 
-                    components: [successContainer], 
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+                await i.editReply({
+                    components: [successContainer],
+                    flags: MessageFlags.IsComponentsV2
                 });
             } else if (i.customId === 'import_cancel') {
                 const cancelContainer = new ContainerBuilder()
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`${emojis.error} import cancelled.`)
                     );
-                await i.editReply({ 
-                    components: [cancelContainer], 
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+                await i.editReply({
+                    components: [cancelContainer],
+                    flags: MessageFlags.IsComponentsV2
                 });
             }
             collector.stop();
@@ -244,9 +244,9 @@ async function _importFromSpotify(interaction, url) {
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(`${emojis.error} import timed out. Please try again.`)
                     );
-                interaction.editReply({ 
-                    components: [timeoutContainer], 
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+                interaction.editReply({
+                    components: [timeoutContainer],
+                    flags: MessageFlags.IsComponentsV2
                 });
             }
         });
@@ -259,9 +259,9 @@ async function _importFromSpotify(interaction, url) {
                         `${emojis.error} You have reached the maximum playlist limit (**${config.MUSIC.PLAYLIST_LIMIT}** playlists)!`
                     )
                 );
-            return interaction.editReply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+            return interaction.editReply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2
             });
         }
 
@@ -274,9 +274,9 @@ async function _importFromSpotify(interaction, url) {
                     `${emojis.success} Successfully imported **${tracksFromSpotify.length}** tracks from Spotify playlist **${spotifyPlaylistName}**!`
                 )
             );
-        await interaction.editReply({ 
-            components: [container], 
-            flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+        await interaction.editReply({
+            components: [container],
+            flags: MessageFlags.IsComponentsV2
         });
     }
 }
@@ -292,5 +292,3 @@ async function _saveTracksToPlaylist(playlist, tracks) {
     }));
     await PlaylistTrack.bulkCreate(tracksToSave);
 }
-
-

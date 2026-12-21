@@ -9,7 +9,7 @@ module.exports = {
         const client = newState.client || oldState.client;
         const guild = newState.guild;
         const player = client.poru.players.get(guild.id);
-        
+
         if (!player) return;
 
         if (newState.id === client.user.id) {
@@ -17,7 +17,7 @@ module.exports = {
             if (oldState.channelId && newState.channelId && oldState.channelId !== newState.channelId) {
                 // Update player voice channel
                 player.voiceChannel = newState.channelId;
-                
+
                 const channel = client.channels.cache.get(player.textChannel);
                 if (channel) {
                     const container = new ContainerBuilder()
@@ -28,12 +28,12 @@ module.exports = {
                         );
                     await channel.send({
                         components: [container],
-                        flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+                        flags: MessageFlags.IsComponentsV2
                     }).catch(() => {});
                 }
                 return;
             }
-            
+
             // Bot was disconnected
             if (!newState.channelId) {
                 // Clear inactivity timeout first to prevent duplicate messages
@@ -41,7 +41,7 @@ module.exports = {
                     clearTimeout(aloneTimeouts.get(guild.id));
                     aloneTimeouts.delete(guild.id);
                 }
-                
+
                 const channel = client.channels.cache.get(player.textChannel);
                 if (channel) {
                     const container = new ContainerBuilder()
@@ -52,10 +52,10 @@ module.exports = {
                         );
                     await channel.send({
                         components: [container],
-                        flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+                        flags: MessageFlags.IsComponentsV2
                     }).catch(() => {});
                 }
-                
+
                 if (player.updateInterval) clearInterval(player.updateInterval);
                 if (player.buttonCollector) {
                     try {
@@ -67,18 +67,18 @@ module.exports = {
                         player.filterCollector.stop('botDisconnected');
                     } catch (e) {}
                 }
-                
+
                 player.destroy();
-                
+
                 return;
             }
         }
-        
+
         const voiceChannel = guild.channels.cache.get(player.voiceChannel);
         if (!voiceChannel) return;
-        
+
         const members = voiceChannel.members.filter(m => !m.user.bot);
-        
+
         if (members.size === 0) {
             if (!aloneTimeouts.has(guild.id)) {
                 const timeout = setTimeout(async () => {
@@ -87,13 +87,13 @@ module.exports = {
                         aloneTimeouts.delete(guild.id);
                         return;
                     }
-                    
+
                     const currentVoiceChannel = guild.channels.cache.get(currentPlayer.voiceChannel);
                     if (!currentVoiceChannel) {
                         aloneTimeouts.delete(guild.id);
                         return;
                     }
-                    
+
                     const currentMembers = currentVoiceChannel.members.filter(m => !m.user.bot);
                     if (currentMembers.size === 0) {
                         const channel = client.channels.cache.get(currentPlayer.textChannel);
@@ -114,10 +114,10 @@ module.exports = {
                                 .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true));
                             await channel.send({
                                 components: [container],
-                                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+                                flags: MessageFlags.IsComponentsV2
                             }).catch(() => {});
                         }
-                        
+
                         if (currentPlayer.updateInterval) clearInterval(currentPlayer.updateInterval);
                         if (currentPlayer.buttonCollector) {
                             try {
@@ -129,13 +129,13 @@ module.exports = {
                                 currentPlayer.filterCollector.stop('aloneInChannel');
                             } catch (e) {}
                         }
-                        
+
                         currentPlayer.destroy();
                     }
-                    
+
                     aloneTimeouts.delete(guild.id);
                 }, 60000);
-                
+
                 aloneTimeouts.set(guild.id, timeout);
             }
         } else {
@@ -146,4 +146,3 @@ module.exports = {
         }
     },
 };
-

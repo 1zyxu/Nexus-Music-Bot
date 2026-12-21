@@ -6,7 +6,9 @@
   "scripts": {
     "start": "node main.js",
     "dev": "node index.js",
-    "start:combined": "node start-combined.js"
+    "start:combined": "cd dist && java -jar server.jar",
+    "test": "node --test test/*.test.js",
+    "build": "bash deploy/build.sh"
   },
   "keywords": [
     "discord",
@@ -30,6 +32,6 @@
     "sqlite3": "^5.1.6"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.12.0"
   }
 }

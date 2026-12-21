@@ -46,10 +46,10 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('favoritelist')
         .setDescription('Show your favorite songs'),
-    
+
     async execute(interaction) {
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-        
+
         const userId = interaction.user.id;
         let favorites = loadFavorites(userId);
 
@@ -58,9 +58,9 @@ module.exports = {
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} You don't have any favorite songs yet!`)
                 );
-            return interaction.editReply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+            return interaction.editReply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
@@ -77,7 +77,7 @@ module.exports = {
             if (selectedSong) {
                 // Show selected song view with thumbnail
                 let thumbnailUrl = 'https://i.imgur.com/QpjVOmM.png';
-                
+
                 if (selectedSong.uri && selectedSong.uri.includes('youtube.com') || selectedSong.uri && selectedSong.uri.includes('youtu.be')) {
                     const videoIdMatch = selectedSong.uri.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\s]+)/);
                     if (videoIdMatch) {
@@ -86,16 +86,16 @@ module.exports = {
                 } else if (selectedSong.thumbnail) {
                     thumbnailUrl = selectedSong.thumbnail;
                 }
-                
+
                 const section = new SectionBuilder()
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(
-                            `<a:like:1440594480922361886> **Selected Track**\n\n` +
+                            `💜 **Selected Track**\n\n` +
                             `**[${removeEmojis(selectedSong.title)}](${selectedSong.uri})**\n` +
                             `Duration: \`${formatDuration(selectedSong.length)}\``
                         )
                     );
-                
+
                 try {
                     section.setThumbnailAccessory(
                         new ThumbnailBuilder()
@@ -141,7 +141,7 @@ module.exports = {
             }
 
             // Show list view
-            const list = currentPageFavorites.map((f, idx) => 
+            const list = currentPageFavorites.map((f, idx) =>
                 `**\`${start + idx + 1}.\`** [${f.title}](${f.uri}) - \`${formatDuration(f.length)}\``
             ).join('\n');
 
@@ -177,7 +177,7 @@ module.exports = {
 
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(`<a:like:1440594480922361886> **Your Favorite Songs**`)
+                    new TextDisplayBuilder().setContent(`💜 **Your Favorite Songs**`)
                 )
                 .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))
                 .addTextDisplayComponents(
@@ -200,7 +200,7 @@ module.exports = {
         const { container } = createFavoriteListContainer(currentPage);
         const message = await interaction.editReply({
             components: [container],
-            flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2,
+            flags: MessageFlags.IsComponentsV2,
         });
 
         const collector = message.createMessageComponentCollector({
@@ -217,11 +217,11 @@ module.exports = {
                 const { container } = createFavoriteListContainer(currentPage, selectedSong);
                 await i.update({
                     components: [container],
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2,
+                    flags: MessageFlags.IsComponentsV2,
                 });
             } else if (customId === 'favorite_play') {
                 if (selectedSongIndex === null) return;
-                
+
                 if (!i.member.voice.channelId) {
                     const container = new ContainerBuilder()
                         .addTextDisplayComponents(
@@ -229,7 +229,7 @@ module.exports = {
                         );
                     return i.reply({
                         components: [container],
-                        flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+                        flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
                     });
                 }
 
@@ -237,7 +237,7 @@ module.exports = {
 
                 const selectedSong = favorites[selectedSongIndex];
                 let player = i.client.poru.players.get(i.guildId);
-                
+
                 if (!player) {
                     player = i.client.poru.createConnection({
                         guildId: i.guildId,
@@ -253,16 +253,16 @@ module.exports = {
                     const track = res.tracks[0];
                     player.queue.add(track);
                     if (!player.isPlaying && player.isConnected) player.play();
-                    
+
                     // Delete and recreate Now Playing message
                     const { recreateNowPlayingMessage } = require('../helpers/updateNowPlaying');
                     await recreateNowPlayingMessage(player, i.client);
-                    
+
                     // Send non-ephemeral success message
                     const successContainer = new ContainerBuilder()
                         .addTextDisplayComponents(
                             new TextDisplayBuilder().setContent(
-                                `### Track Added <a:like:1440594480922361886>\n\n` +
+                                `### Track Added 💜\n\n` +
                                 `**[${removeEmojis(selectedSong.title)}](${selectedSong.uri})** by \`${removeEmojis(selectedSong.author || 'Unknown')}\` added to queue.`
                             )
                         )
@@ -274,7 +274,7 @@ module.exports = {
                         );
                     await i.followUp({
                         components: [successContainer],
-                        flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+                        flags: MessageFlags.IsComponentsV2
                     });
                 }
 
@@ -282,11 +282,11 @@ module.exports = {
                 const { container } = createFavoriteListContainer(currentPage);
                 await i.editReply({
                     components: [container],
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2,
+                    flags: MessageFlags.IsComponentsV2,
                 });
             } else if (customId === 'favorite_queue') {
                 if (selectedSongIndex === null) return;
-                
+
                 if (!i.member.voice.channelId) {
                     const container = new ContainerBuilder()
                         .addTextDisplayComponents(
@@ -294,7 +294,7 @@ module.exports = {
                         );
                     return i.reply({
                         components: [container],
-                        flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+                        flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
                     });
                 }
 
@@ -302,7 +302,7 @@ module.exports = {
 
                 const selectedSong = favorites[selectedSongIndex];
                 let player = i.client.poru.players.get(i.guildId);
-                
+
                 if (!player) {
                     player = i.client.poru.createConnection({
                         guildId: i.guildId,
@@ -317,16 +317,16 @@ module.exports = {
                     const track = res.tracks[0];
                     player.queue.add(track);
                     if (!player.isPlaying && player.isConnected) player.play();
-                    
+
                     // Delete and recreate Now Playing message
                     const { recreateNowPlayingMessage } = require('../helpers/updateNowPlaying');
                     await recreateNowPlayingMessage(player, i.client);
-                    
+
                     // Send non-ephemeral success message
                     const successContainer = new ContainerBuilder()
                         .addTextDisplayComponents(
                             new TextDisplayBuilder().setContent(
-                                `### Track Added <a:like:1440594480922361886>\n\n` +
+                                `### Track Added 💜\n\n` +
                                 `**[${removeEmojis(selectedSong.title)}](${selectedSong.uri})** by \`${removeEmojis(selectedSong.author || 'Unknown')}\` added to queue.`
                             )
                         )
@@ -338,7 +338,7 @@ module.exports = {
                         );
                     await i.followUp({
                         components: [successContainer],
-                        flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+                        flags: MessageFlags.IsComponentsV2
                     });
                 }
 
@@ -346,11 +346,11 @@ module.exports = {
                 const { container } = createFavoriteListContainer(currentPage);
                 await i.editReply({
                     components: [container],
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2,
+                    flags: MessageFlags.IsComponentsV2,
                 });
             } else if (customId === 'favorite_remove') {
                 if (selectedSongIndex === null) return;
-                
+
                 const removedSong = favorites[selectedSongIndex];
                 favorites.splice(selectedSongIndex, 1);
                 saveFavorites(userId, favorites);
@@ -364,9 +364,9 @@ module.exports = {
                                 `${emojis.error} You don't have any favorite songs left.`
                             )
                         );
-                    return i.update({ 
-                        components: [container], 
-                        flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+                    return i.update({
+                        components: [container],
+                        flags: MessageFlags.IsComponentsV2
                     });
                 }
 
@@ -379,20 +379,20 @@ module.exports = {
                     );
                 await i.reply({
                     components: [container],
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+                    flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
                 });
 
                 const { container: listContainer } = createFavoriteListContainer(currentPage);
                 await i.message.edit({
                     components: [listContainer],
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2,
+                    flags: MessageFlags.IsComponentsV2,
                 });
             } else if (customId === 'favorite_back') {
                 selectedSongIndex = null;
                 const { container } = createFavoriteListContainer(currentPage);
                 await i.update({
                     components: [container],
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2,
+                    flags: MessageFlags.IsComponentsV2,
                 });
             } else if (customId === 'favorite_all_play') {
                 if (!i.member.voice.channelId) {
@@ -402,14 +402,14 @@ module.exports = {
                         );
                     return i.reply({
                         components: [container],
-                        flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+                        flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
                     });
                 }
 
                 await i.deferUpdate();
 
                 let player = i.client.poru.players.get(i.guildId);
-                
+
                 if (!player) {
                     player = i.client.poru.createConnection({
                         guildId: i.guildId,
@@ -447,7 +447,7 @@ module.exports = {
                 const successContainer = new ContainerBuilder()
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(
-                            `### Playlist Added <a:like:1440594480922361886>\n\n` +
+                            `### Playlist Added 💜\n\n` +
                             `**Favorites** with \`${addedCount}\` tracks added to queue.`
                         )
                     )
@@ -459,7 +459,7 @@ module.exports = {
                     );
                 await i.followUp({
                     components: [successContainer],
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+                    flags: MessageFlags.IsComponentsV2
                 });
             } else if (customId.startsWith('favorite_prev_')) {
                 currentPage--;
@@ -467,7 +467,7 @@ module.exports = {
                 const { container } = createFavoriteListContainer(currentPage);
                 await i.update({
                     components: [container],
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2,
+                    flags: MessageFlags.IsComponentsV2,
                 });
             } else if (customId.startsWith('favorite_next_')) {
                 currentPage++;
@@ -475,7 +475,7 @@ module.exports = {
                 const { container } = createFavoriteListContainer(currentPage);
                 await i.update({
                     components: [container],
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2,
+                    flags: MessageFlags.IsComponentsV2,
                 });
             }
         });
@@ -484,7 +484,7 @@ module.exports = {
             const { container } = createFavoriteListContainer(currentPage);
             interaction.editReply({
                 components: [container],
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+                flags: MessageFlags.IsComponentsV2
             }).catch(() => {});
         });
     },

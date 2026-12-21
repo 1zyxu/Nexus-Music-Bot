@@ -5,25 +5,25 @@ module.exports = {
     name: 'skipto',
     async execute(message, args) {
         const { client, member, guild } = message;
-        
+
         if (!member.voice.channel) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(new TextDisplayBuilder().setContent(`${emojis.error} You need to be in a voice channel!`));
-            return message.reply({ components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 });
+            return message.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
         }
 
         const player = client.poru.players.get(guild.id);
-        
+
         if (!player) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(new TextDisplayBuilder().setContent(`${emojis.error} No music is currently playing!`));
-            return message.reply({ components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 });
+            return message.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
         }
 
         if (member.voice.channel.id !== player.voiceChannel) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(new TextDisplayBuilder().setContent(`${emojis.error} You must be in the same voice channel as the bot!`));
-            return message.reply({ components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 });
+            return message.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
         }
 
         const position = parseInt(args[0]);
@@ -37,7 +37,7 @@ module.exports = {
                         `Example: \`@${client.user.username} st 5\``
                     )
                 );
-            return message.reply({ components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 });
+            return message.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
         }
 
         if (position < 1 || position > player.queue.length) {
@@ -48,7 +48,7 @@ module.exports = {
                         `Please choose a number between 1 and ${player.queue.length}.`
                     )
                 );
-            return message.reply({ components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 });
+            return message.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
         }
 
         const tracksToRemove = position - 1;
@@ -57,16 +57,16 @@ module.exports = {
         }
 
         const nextTrack = player.queue[0];
-        
+
         // Safety check
         if (!nextTrack || !nextTrack.info) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} Failed to skip to track. Queue might be empty.`)
                 );
-            return message.reply({ components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 });
+            return message.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
         }
-        
+
         // Remove emojis from title to prevent markdown breaking
         const removeEmojis = (text) => {
             if (!text) return text;
@@ -74,16 +74,16 @@ module.exports = {
         };
         const cleanTitle = removeEmojis(nextTrack.info.title || 'Unknown Track');
         const trackUri = nextTrack.info.uri || '#';
-        
+
         player.skip();
 
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
-                    `<:tick:1439864754771460177> Skipped to position **${position}**\n\n` +
+                    `✅ Skipped to position **${position}**\n\n` +
                     `Now playing: **[${cleanTitle}](${trackUri})**`
                 )
             );
-        return message.reply({ components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 });
+        return message.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
     },
 };

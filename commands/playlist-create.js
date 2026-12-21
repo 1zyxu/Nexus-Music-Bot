@@ -12,7 +12,7 @@ module.exports = {
                 .setDescription('The name for your new playlist')
                 .setRequired(true)
         ),
-    
+
     async execute(interaction) {
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
@@ -28,9 +28,9 @@ module.exports = {
                         `${emojis.error} You have reached the maximum playlist limit (**${config.MUSIC.PLAYLIST_LIMIT}** playlists)!`
                     )
                 );
-            return interaction.editReply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+            return interaction.editReply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2
             });
         }
 
@@ -42,9 +42,9 @@ module.exports = {
                         `${emojis.error} You already have a playlist named **${playlistName}**!`
                     )
                 );
-            return interaction.editReply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+            return interaction.editReply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2
             });
         }
 
@@ -56,12 +56,10 @@ module.exports = {
                     `${emojis.success} Created empty playlist **${playlistName}**!\nUse \`/playlisttrackadd\` to add songs to it.`
                 )
             );
-        
-        return interaction.editReply({ 
-            components: [container], 
-            flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 
+
+        return interaction.editReply({
+            components: [container],
+            flags: MessageFlags.IsComponentsV2
         });
     },
 };
-
-

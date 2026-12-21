@@ -15,7 +15,7 @@ module.exports = {
                 .setRequired(true)
                 .setAutocomplete(true)
         ),
-    
+
     async autocomplete(interaction) {
         const userId = interaction.user.id;
         const focusedValue = interaction.options.getFocused();
@@ -34,7 +34,7 @@ module.exports = {
                 .map((playlist) => playlist.name)
                 .filter((name) => name.toLowerCase().includes(focusedValue.toLowerCase()))
                 .map((name) => ({ name: name.length > 100 ? name.slice(0, 97) + '...' : name, value: name }));
-            
+
             return interaction.respond(filteredChoices.slice(0, 25));
         } catch (error) {
             console.error('Playlist autocomplete error:', error);
@@ -56,9 +56,9 @@ module.exports = {
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} Playlist **${playlistName}** not found!`)
                 );
-            return interaction.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+            return interaction.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
@@ -67,9 +67,9 @@ module.exports = {
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} Playlist **${playlistName}** is empty!`)
                 );
-            return interaction.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+            return interaction.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
@@ -96,13 +96,13 @@ module.exports = {
             );
 
             const container = new ContainerBuilder();
-            
+
             container.addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(`## ${emojis.music} ${playlistName}`)
             );
-            
+
             container.addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true));
-            
+
             currentPageTracks.forEach((track, index) => {
                 if (!track) {
                     container.addTextDisplayComponents(
@@ -114,7 +114,7 @@ module.exports = {
                     const uri = track.uri || '#';
                     const length = track.length || 0;
                     const artworkUrl = track.artworkUrl || track.image;
-                    
+
                     if (artworkUrl) {
                         try {
                             container.addSectionComponents(
@@ -145,7 +145,7 @@ module.exports = {
                             )
                         );
                     }
-                    
+
                     if (index < currentPageTracks.length - 1) {
                         container.addSeparatorComponents(
                             new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true)
@@ -153,7 +153,7 @@ module.exports = {
                     }
                 }
             });
-            
+
             container
                 .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))
                 .addActionRowComponents(buttons)
@@ -164,7 +164,7 @@ module.exports = {
                     )
                 );
 
-            return { components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2, withResponse: true };
+            return { components: [container], flags: MessageFlags.IsComponentsV2, withResponse: true };
         };
 
         const response = await interaction.reply(await createTrackListPage(1));
@@ -194,5 +194,3 @@ module.exports = {
         });
     },
 };
-
-

@@ -5,25 +5,25 @@ module.exports = {
     name: 'lyrics',
     async execute(message, args) {
         const { client, member, guild } = message;
-        
+
         if (!member.voice.channel) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(new TextDisplayBuilder().setContent(`${emojis.error} You need to be in a voice channel!`));
-            return message.reply({ components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 });
+            return message.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
         }
 
         const player = client.poru.players.get(guild.id);
         if (!player) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(new TextDisplayBuilder().setContent(`${emojis.error} No music is currently playing!`));
-            return message.reply({ components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 });
+            return message.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
         }
 
         const track = player.currentTrack;
         if (!track) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(new TextDisplayBuilder().setContent(`${emojis.error} No track is currently playing!`));
-            return message.reply({ components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 });
+            return message.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
         }
 
         // Parse artist and title
@@ -64,7 +64,7 @@ module.exports = {
             const response = await fetch(`https://lrclib.net/api/search?${params.toString()}`, {
                 headers: { 'user-agent': 'Nexus-Music Bot v1.0' }
             });
-            
+
             if (response.status === 200) {
                 const list = await response.json();
                 if (Array.isArray(list) && list.length > 0) {
@@ -79,7 +79,7 @@ module.exports = {
         if (!lyrics) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(new TextDisplayBuilder().setContent(`${emojis.error} **Lyrics Not Found**\n\nCouldn't find lyrics for this song.\n\n-# Tip: Use slash command \`/lyrics\` for live synced lyrics with translation!`));
-            return message.reply({ components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 });
+            return message.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
         }
 
         const trimmedLyrics = lyrics.length > 1800 ? lyrics.substring(0, 1797) + '...' : lyrics;
@@ -90,7 +90,7 @@ module.exports = {
         const artworkUrl = getTrackThumbnail(track);
 
         const container = new ContainerBuilder();
-        
+
         const headerSection = new SectionBuilder()
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
@@ -119,6 +119,6 @@ module.exports = {
                 new TextDisplayBuilder().setContent(`-# Source: lrclib.net • [View on YouTube](${track.info.uri})`)
             );
 
-        return message.reply({ components: [container], flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 });
+        return message.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
     },
 };

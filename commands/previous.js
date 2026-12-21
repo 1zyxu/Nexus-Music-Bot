@@ -13,29 +13,29 @@ module.exports = {
                     { name: 'Play - Go back to previous track', value: 'play' },
                     { name: 'Add - Add previous track to queue', value: 'add' }
                 )),
-    
+
     async execute(interaction) {
         if (!interaction.member.voice.channelId) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} You need to be in a voice channel!`)
                 );
-            return interaction.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+            return interaction.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
         const player = interaction.client.poru.players.get(interaction.guildId);
-        
+
         if (!player) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} No music player found!`)
                 );
-            return interaction.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+            return interaction.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
@@ -44,31 +44,31 @@ module.exports = {
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} You need to be in the same voice channel as the bot!`)
                 );
-            return interaction.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+            return interaction.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
         const previousTrack = player._lastPlayedTrack;
-        
+
         if (!previousTrack || !previousTrack.info) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} No previous track found!`)
                 );
-            return interaction.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+            return interaction.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
         const action = interaction.options.getString('action');
-        
+
         if (action === 'play') {
             // Stop current track and play previous immediately
             player.queue.unshift(previousTrack);
-            
+
             // If there's a current track, stop it to trigger the next track
             if (player.currentTrack) {
                 player.stop();
@@ -77,7 +77,7 @@ module.exports = {
                 const track = player.queue.shift();
                 await player.play(track);
             }
-            
+
             // Remove emojis from title
             const removeEmojis = (text) => {
                 if (!text) return text;
@@ -85,7 +85,7 @@ module.exports = {
             };
             const cleanTitle = removeEmojis(previousTrack.info.title || 'Unknown Track');
             const trackUri = previousTrack.info.uri || '#';
-            
+
             const { SeparatorBuilder, SeparatorSpacingSize } = require('discord.js');
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
@@ -100,15 +100,15 @@ module.exports = {
                         `-# Requested by: \`${interaction.user.username}\``
                     )
                 );
-            
-            return interaction.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+
+            return interaction.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2
             });
         } else {
             // Add to queue
             const MAX_QUEUE_SIZE = 50;
-            
+
             if (player.queue.length >= MAX_QUEUE_SIZE) {
                 const container = new ContainerBuilder()
                     .addTextDisplayComponents(
@@ -116,14 +116,14 @@ module.exports = {
                             `${emojis.error} Queue is full! Maximum queue size is ${MAX_QUEUE_SIZE} songs.`
                         )
                     );
-                return interaction.reply({ 
-                    components: [container], 
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+                return interaction.reply({
+                    components: [container],
+                    flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
                 });
             }
-            
+
             player.queue.add(previousTrack);
-            
+
             // Remove emojis from title
             const removeEmojis = (text) => {
                 if (!text) return text;
@@ -131,7 +131,7 @@ module.exports = {
             };
             const cleanTitle = removeEmojis(previousTrack.info.title || 'Unknown Track');
             const trackUri = previousTrack.info.uri || '#';
-            
+
             const { SeparatorBuilder, SeparatorSpacingSize } = require('discord.js');
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
@@ -146,12 +146,11 @@ module.exports = {
                         `-# Position: \`#${player.queue.length}\` • Added by: \`${interaction.user.username}\``
                     )
                 );
-            
-            return interaction.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+
+            return interaction.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2
             });
         }
     },
 };
-

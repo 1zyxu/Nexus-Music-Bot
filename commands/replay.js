@@ -5,29 +5,29 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('replay')
         .setDescription('Restart the current track from the beginning'),
-    
+
     async execute(interaction) {
         if (!interaction.member.voice.channelId) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} You need to be in a voice channel!`)
                 );
-            return interaction.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+            return interaction.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
         const player = interaction.client.poru.players.get(interaction.guildId);
-        
+
         if (!player) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} No music is currently playing!`)
                 );
-            return interaction.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+            return interaction.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
@@ -36,9 +36,9 @@ module.exports = {
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} You need to be in the same voice channel as the bot!`)
                 );
-            return interaction.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+            return interaction.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
@@ -47,17 +47,17 @@ module.exports = {
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} No track is currently playing!`)
                 );
-            return interaction.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+            return interaction.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
         const track = player.currentTrack;
-        
+
         // Seek to beginning
         player.seekTo(0);
-        
+
         // Remove emojis from title
         const removeEmojis = (text) => {
             if (!text) return text;
@@ -66,7 +66,7 @@ module.exports = {
         const trackTitle = track?.info?.title || 'Unknown Track';
         const trackUri = track?.info?.uri || '#';
         const cleanTitle = removeEmojis(trackTitle);
-        
+
         const { SeparatorBuilder, SeparatorSpacingSize } = require('discord.js');
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
@@ -81,11 +81,10 @@ module.exports = {
                     `-# Replayed by: \`${interaction.user.username}\``
                 )
             );
-        
-        return interaction.reply({ 
-            components: [container], 
-            flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+
+        return interaction.reply({
+            components: [container],
+            flags: MessageFlags.IsComponentsV2
         });
     },
 };
-

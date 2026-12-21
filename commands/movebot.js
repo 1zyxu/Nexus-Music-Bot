@@ -12,19 +12,19 @@ module.exports = {
                 .addChannelTypes(ChannelType.GuildVoice)
                 .setRequired(true)
         ),
-    
+
     async execute(interaction) {
         const { client, member, guild } = interaction;
         const targetChannel = interaction.options.getChannel('channel');
-        
+
         if (!member.voice.channel) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} You need to be in a voice channel!`)
                 );
-            return interaction.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+            return interaction.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
@@ -34,9 +34,9 @@ module.exports = {
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} No music is currently playing!`)
                 );
-            return interaction.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+            return interaction.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
@@ -46,9 +46,9 @@ module.exports = {
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} Please select a valid voice channel!`)
                 );
-            return interaction.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+            return interaction.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
@@ -59,9 +59,9 @@ module.exports = {
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.error} I don't have permission to join ${targetChannel}!`)
                 );
-            return interaction.reply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+            return interaction.reply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
@@ -74,10 +74,10 @@ module.exports = {
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(`${emojis.success} **Bot Moved Successfully!**\n\nI'm now in ${targetChannel}. Music will continue playing without interruption!`)
                 );
-            
+
             await interaction.reply({
                 components: [container],
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2
+                flags: MessageFlags.IsComponentsV2
             });
         } catch (error) {
             console.error('Error moving bot:', error);
@@ -88,10 +88,10 @@ module.exports = {
                         `Unable to move the bot to the voice channel. Please try again.`
                     )
                 );
-            
+
             await interaction.reply({
                 components: [container],
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
     },

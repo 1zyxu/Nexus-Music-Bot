@@ -16,7 +16,7 @@ async function createPlayerWithConnection(client, options) {
         textChannel,
         deaf = true
     } = options;
-    
+
     try {
         // Create player with proper settings
         const player = client.poru.createConnection({
@@ -27,31 +27,31 @@ async function createPlayerWithConnection(client, options) {
             selfDeaf: true,
             selfMute: false,
         });
-        
+
         // Wait for connection to establish
         if (!player.isConnected) {
             await new Promise(resolve => setTimeout(resolve, 1000));
         }
-        
+
         // Verify connection
         if (!player.isConnected) {
             console.warn(`[Voice] Player created but not connected for guild ${guildId}`);
         }
-        
+
         // Initialize player properties
         if (player.autoplayEnabled === undefined) {
             player.autoplayEnabled = false;
         }
-        
+
         // Set initial volume if not set
-        if (!player.volume || player.volume === 0) {
+        if (player.volume == null) {
             const { loadVolume } = require('./volumeManager');
             const savedVolume = loadVolume(guildId);
-            player.setVolume(savedVolume || 100);
+            player.setVolume(savedVolume ?? 100);
         }
-        
+
         console.log(`[Voice] Player created for guild ${guildId} - Volume: ${player.volume}%`);
-        
+
         return player;
     } catch (error) {
         console.error(`[Voice] Failed to create player for guild ${guildId}:`, error);
@@ -69,31 +69,31 @@ async function ensurePlayerReady(player) {
         console.error('[Voice] Player is null or undefined');
         return false;
     }
-    
+
     try {
         // Check connection
         if (!player.isConnected) {
             console.warn('[Voice] Player not connected, waiting...');
             await new Promise(resolve => setTimeout(resolve, 1000));
-            
+
             if (!player.isConnected) {
                 console.error('[Voice] Player still not connected after wait');
                 return false;
             }
         }
-        
+
         // Check volume
-        if (!player.volume || player.volume === 0) {
+        if (player.volume == null) {
             console.warn('[Voice] Volume is 0, setting to 100%');
             player.setVolume(100);
         }
-        
+
         // Check if player has voice connection
         if (!player.voiceChannel) {
             console.error('[Voice] Player has no voice channel');
             return false;
         }
-        
+
         console.log(`[Voice] Player ready - Connected: ${player.isConnected}, Volume: ${player.volume}%`);
         return true;
     } catch (error) {
@@ -109,22 +109,22 @@ async function ensurePlayerReady(player) {
  */
 async function fixAudioOutput(player) {
     if (!player) return false;
-    
+
     try {
         console.log('[Voice Fix] Attempting to fix audio output...');
-        
+
         // 1. Check and fix volume
         if (!player.volume || player.volume === 0) {
             console.log('[Voice Fix] Volume was 0, setting to 100%');
             player.setVolume(100);
         }
-        
+
         // 2. Ensure connection
         if (!player.isConnected) {
             console.log('[Voice Fix] Player not connected, reconnecting...');
             await new Promise(resolve => setTimeout(resolve, 1000));
         }
-        
+
         // 3. Reset filters if they might be blocking audio
         if (player.filters) {
             try {
@@ -137,19 +137,19 @@ async function fixAudioOutput(player) {
                 console.log('[Voice Fix] Could not clear filters:', e.message);
             }
         }
-        
+
         // 4. If track is paused, resume it
         if (player.isPaused) {
             console.log('[Voice Fix] Player was paused, resuming...');
             player.pause(false);
         }
-        
+
         // 5. If not playing and has queue, start playing
         if (!player.isPlaying && player.queue && player.queue.length > 0) {
             console.log('[Voice Fix] Starting playback...');
             player.play();
         }
-        
+
         console.log('[Voice Fix] Audio output fix completed');
         return true;
     } catch (error) {
@@ -170,46 +170,46 @@ function diagnoseAudioIssues(player) {
             fixes: ['Create a new player', 'Use /play command']
         };
     }
-    
+
     const issues = [];
     const fixes = [];
-    
+
     // Check connection
     if (!player.isConnected) {
         issues.push('Player not connected to voice channel');
         fixes.push('Reconnect bot to voice channel');
     }
-    
+
     // Check volume
     if (!player.volume || player.volume === 0) {
         issues.push('Volume is set to 0%');
         fixes.push('Use /volume command to set volume');
     }
-    
+
     // Check if paused
     if (player.isPaused) {
         issues.push('Player is paused');
         fixes.push('Use /resume command');
     }
-    
+
     // Check if playing
     if (!player.isPlaying && !player.isPaused) {
         issues.push('Player is not playing');
         fixes.push('Use /play command to start playback');
     }
-    
+
     // Check queue
     if (!player.queue || player.queue.length === 0) {
         issues.push('Queue is empty');
         fixes.push('Add songs using /play command');
     }
-    
+
     // Check current track
     if (!player.currentTrack) {
         issues.push('No current track');
         fixes.push('Start playback with /play command');
     }
-    
+
     return {
         connected: player.isConnected,
         volume: player.volume || 0,

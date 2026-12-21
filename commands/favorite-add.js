@@ -46,16 +46,16 @@ module.exports = {
                 .setRequired(false)
                 .setAutocomplete(true)
         ),
-    
+
     async autocomplete(interaction) {
         const { client } = interaction;
         const focusedValue = interaction.options.getFocused();
 
         if (focusedValue.toLowerCase().includes('spotify') || focusedValue.toLowerCase().includes('youtube')) {
             const truncatedUrl = focusedValue.length > 50 ? focusedValue.slice(0, 47) + '...' : focusedValue;
-            return interaction.respond([{ 
-                name: `Add: ${truncatedUrl}`, 
-                value: focusedValue 
+            return interaction.respond([{
+                name: `Add: ${truncatedUrl}`,
+                value: focusedValue
             }]);
         }
 
@@ -93,9 +93,9 @@ module.exports = {
 
     async execute(interaction) {
         const { client, guild } = interaction;
-        
+
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-        
+
         const userId = interaction.user.id;
         const query = interaction.isChatInputCommand() ? interaction.options.getString('search') : null;
 
@@ -112,9 +112,9 @@ module.exports = {
                         `Please remove some favorites before adding more.`
                     )
                 );
-            return interaction.editReply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+            return interaction.editReply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
@@ -122,7 +122,7 @@ module.exports = {
 
         if (query) {
             const res = await client.poru.resolve({ query, requester: interaction.user });
-            
+
             if (!res || !res.tracks || res.tracks.length === 0) {
                 const container = new ContainerBuilder()
                     .addTextDisplayComponents(
@@ -131,9 +131,9 @@ module.exports = {
                             `Could not find any songs matching your search.`
                         )
                     );
-                return interaction.editReply({ 
-                    components: [container], 
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+                return interaction.editReply({
+                    components: [container],
+                    flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
                 });
             }
 
@@ -146,7 +146,7 @@ module.exports = {
         } else {
             const player = client.poru.players.get(guild.id);
             const currentTrack = player?.currentTrack;
-            
+
             if (!currentTrack) {
                 const container = new ContainerBuilder()
                     .addTextDisplayComponents(
@@ -156,9 +156,9 @@ module.exports = {
                             `Either search for a song or play music first.`
                         )
                     );
-                return interaction.editReply({ 
-                    components: [container], 
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+                return interaction.editReply({
+                    components: [container],
+                    flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
                 });
             }
             tracks = [currentTrack];
@@ -198,7 +198,7 @@ module.exports = {
 
         // Build professional response message
         const { SeparatorBuilder, SeparatorSpacingSize } = require('discord.js');
-        
+
         if (addedCount === 0 && duplicateCount === 0) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
@@ -207,19 +207,19 @@ module.exports = {
                         `No songs were added to your favorites.`
                     )
                 );
-            return interaction.editReply({ 
-                components: [container], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+            return interaction.editReply({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             });
         }
 
         let message = '';
-        
+
         if (addedCount === 1) {
-            message = `### Track Added <a:like:1440594480922361886>\n\n` +
+            message = `### Track Added 💜\n\n` +
                 `**[${tracksToAdd[0].info.title}](${tracksToAdd[0].info.uri})** by \`${tracksToAdd[0].info.author || 'Unknown'}\` added to favorites.`;
         } else if (addedCount > 1) {
-            message = `### Playlist Added <a:like:1440594480922361886>\n\n` +
+            message = `### Playlist Added 💜\n\n` +
                 `**Your Selection** with \`${addedCount}\` tracks added to favorites.`;
         }
 
@@ -244,12 +244,10 @@ module.exports = {
                     new TextDisplayBuilder().setContent(`-# ${footerParts.join(' • ')}`)
                 );
         }
-        
-        return interaction.editReply({ 
-            components: [container], 
-            flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+
+        return interaction.editReply({
+            components: [container],
+            flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
         });
     },
 };
-
-

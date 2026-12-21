@@ -190,7 +190,7 @@ cleanupOldLogs();
 
 global.nexus = {
     bot: {
-        color: '#ff00bfff'
+        color: '#8376ff'
     },
     addons: {
         music: {
@@ -211,6 +211,7 @@ global.nexus = {
 };
 
 const client = new Client({
+    allowedMentions: { parse: [], repliedUser: false },
     intents: [
         GatewayIntentBits.Guilds,
         GatewayIntentBits.GuildMessages,
@@ -268,7 +269,7 @@ let loadedEvents = 0;
 
 if (fs.existsSync(eventsPath)) {
     const eventFiles = fs.readdirSync(eventsPath).filter(file => file.endsWith('.js'));
-    
+
     for (const file of eventFiles) {
         const filePath = path.join(eventsPath, file);
         const event = require(filePath);
@@ -338,7 +339,7 @@ if (client.poru && client.poru.nodes) {
                 printError(`WebSocket error on ${node.name}: ${error.message}`);
             });
         }
-        
+
         // Add error handler for any future socket connections
         const originalConnect = node.connect?.bind(node);
         if (originalConnect) {
@@ -366,9 +367,9 @@ client.poru.on('nodeConnect', (node) => {
     printSuccess(`LavaLink connected: ${node.name}`);
     if (lavaLinkConnected) {
         lavaLinkConnected(node);
-        lavaLinkConnected = null; 
+        lavaLinkConnected = null;
     }
-    
+
     // Reset reconnection attempts on successful connection
     if (node._reconnectAttempts) {
         node._reconnectAttempts = 0;
@@ -381,24 +382,24 @@ client.poru.on('nodeReconnect', (node) => {
 
 client.poru.on('nodeDisconnect', (node, reason) => {
     printError(`LavaLink disconnected: ${node.name} - ${reason || 'Unknown reason'}`);
-    
+
     // Initialize reconnection tracking
     if (!node._reconnectAttempts) {
         node._reconnectAttempts = 0;
     }
-    
+
     // Aggressive reconnection with exponential backoff
     const attemptReconnect = () => {
         if (!node || node.isConnected) return;
-        
+
         node._reconnectAttempts++;
         const delay = Math.min(30000, 2000 * Math.pow(1.5, node._reconnectAttempts)); // Max 30s
-        
+
         printInfo(`Reconnecting to ${node.name} in ${(delay/1000).toFixed(1)}s (attempt ${node._reconnectAttempts})`);
-        
+
         setTimeout(async () => {
             if (node.isConnected) return;
-            
+
             try {
                 await node.connect();
                 printSuccess(`Reconnected to ${node.name}`);
@@ -409,7 +410,7 @@ client.poru.on('nodeDisconnect', (node, reason) => {
             }
         }, delay);
     };
-    
+
     attemptReconnect();
 });
 
@@ -424,7 +425,7 @@ client.poru.on('nodeError', (node, error) => {
 // Handle track errors gracefully
 client.poru.on('trackError', (player, track, error) => {
     console.error(`Track error: ${track?.info?.title || 'Unknown'} - ${error?.message || error}`);
-    
+
     // Skip to next track on error
     if (player && player.queue && player.queue.length > 0) {
         player.skip();
@@ -436,7 +437,7 @@ client.poru.on('trackError', (player, track, error) => {
 // Handle player errors
 client.poru.on('playerError', (player, error) => {
     console.error(`Player error in guild ${player?.guildId}: ${error?.message || error}`);
-    
+
     // Try to recover by skipping or destroying
     try {
         if (player.queue && player.queue.length > 0) {
@@ -451,34 +452,34 @@ client.poru.on('playerError', (player, error) => {
 
 
 client.poru.on('playerCreate', (player) => {
-    
+
 });
 
 client.poru.on('playerDestroy', (player) => {
-    
+
 });
 
 client.once('clientReady', async () => {
     printSuccess(`Logged in as ${colors.PINK}${client.user.tag}${colors.RESET}`);
     printSection('boot sequence');
-    
+
     printLoading('Starting music player');
     try {
-        client.poru.init(client.user.id);
+        await client.poru.init();
         setupMusicEvents(client);
         printSuccess('Music player ready');
     } catch (error) {
         printError(`Music player initialization failed: ${error.message}`);
         printInfo('Bot will continue running, music features may be limited');
     }
-    
+
     // Initialize automatic node selector
     printLoading('Starting node selector');
     const { NodeSelector } = require('./helpers/nodeSelector');
     client.nodeSelector = new NodeSelector(client);
     client.nodeSelector.start();
     printSuccess('Node selector active');
-    
+
     // Restore queues from previous session
     printLoading('Restoring queues');
     try {
@@ -486,32 +487,32 @@ client.once('clientReady', async () => {
         const fs = require('fs');
         const path = require('path');
         const queueDir = path.join(__dirname, 'data', 'enqueue');
-        
+
         if (fs.existsSync(queueDir)) {
             const files = fs.readdirSync(queueDir).filter(f => f.endsWith('.json'));
             let restoredCount = 0;
-            
+
             for (const file of files) {
                 const guildId = file.replace('.json', '');
                 const guild = client.guilds.cache.get(guildId);
-                
+
                 if (!guild) {
                     fs.unlinkSync(path.join(queueDir, file));
                     continue;
                 }
-                
+
                 const queueData = loadQueue(guildId);
                 if (!queueData || !queueData.voiceChannel) continue;
-                
+
                 const voiceChannel = guild.channels.cache.get(queueData.voiceChannel);
                 if (!voiceChannel) continue;
-                
+
                 const members = voiceChannel.members.filter(m => !m.user.bot);
                 if (members.size === 0) {
                     fs.unlinkSync(path.join(queueDir, file));
                     continue;
                 }
-                
+
                 try {
                     const player = client.poru.createConnection({
                         guildId: guildId,
@@ -519,11 +520,11 @@ client.once('clientReady', async () => {
                         textChannel: queueData.textChannel,
                         deaf: true,
                     });
-                    
+
                     player.setVolume(queueData.volume || 100);
                     player.setLoop(queueData.loop || 'NONE');
                     player.autoplayEnabled = queueData.autoplayEnabled || false;
-                    
+
                     for (const trackData of queueData.queue) {
                         const resolved = await client.poru.resolve({
                             query: trackData.uri,
@@ -533,7 +534,7 @@ client.once('clientReady', async () => {
                             player.queue.add(resolved.tracks[0]);
                         }
                     }
-                    
+
                     if (queueData.currentTrack) {
                         const resolved = await client.poru.resolve({
                             query: queueData.currentTrack.uri,
@@ -543,7 +544,7 @@ client.once('clientReady', async () => {
                             player.queue.unshift(resolved.tracks[0]);
                         }
                     }
-                    
+
                     if (player.queue.length > 0) {
                         player.play();
                         restoredCount++;
@@ -552,7 +553,7 @@ client.once('clientReady', async () => {
                     printError(`Queue restore failed for ${guildId}: ${err.message}`);
                 }
             }
-            
+
             if (restoredCount > 0) {
                 printSuccess(`Queues restored  ${colors.GRAY}(${restoredCount} sessions)${colors.RESET}`);
             } else {
@@ -567,7 +568,7 @@ client.once('clientReady', async () => {
     try {
         const node = await Promise.race([
             lavaLinkPromise,
-            new Promise((_, reject) => 
+            new Promise((_, reject) =>
                 setTimeout(() => reject(new Error('Connection timeout')), 10000)
             )
         ]);
@@ -578,27 +579,16 @@ client.once('clientReady', async () => {
 
     printLoading('Syncing slash commands');
     try {
+        if (client.user.id !== config.CLIENT_ID) throw new Error('Discord application ID mismatch');
         await registerCommands();
         printSuccess(`Commands synced  ${colors.GRAY}(${client.commands.size} registered)${colors.RESET}`);
     } catch (error) {
         printError(`Failed to register commands: ${error.message}`);
     }
 
-    // Status rotation
-    const statuses = ['Made by love', 'For you.', 'Nexus Prime'];
-    let currentStatusIndex = 0;
-    const updateStatus = () => {
-        const { ActivityType } = require('discord.js');
-        client.user.setPresence({
-            status: 'dnd',
-            activities: [{ name: statuses[currentStatusIndex], type: ActivityType.Custom, state: statuses[currentStatusIndex] }]
-        });
-        currentStatusIndex = (currentStatusIndex + 1) % statuses.length;
-    };
-    client.defaultStatusRotation = updateStatus;
-    updateStatus();
-    setInterval(updateStatus, 5000);
-    printSuccess('Status rotation active');
+    client.user.setPresence({ status: 'online', activities: [
+        { name: '/play • /help', type: require('discord.js').ActivityType.Listening }
+    ] });
 
     // Health monitor
     printLoading('Starting health monitor');
@@ -675,18 +665,18 @@ client.on('interactionCreate', async (interaction) => {
     if (interaction.isModalSubmit() && interaction.customId === 'bug_report_modal') {
         try {
             await interaction.deferReply({ flags: require('discord.js').MessageFlags.Ephemeral });
-            
+
             const title = interaction.fields.getTextInputValue('bug_title');
             const description = interaction.fields.getTextInputValue('bug_description');
             const expected = interaction.fields.getTextInputValue('bug_expected') || 'Not specified';
-            
+
             // Send to webhook
             const webhookUrl = config.BUG_REPORT_WEBHOOK;
-            
+
             if (!webhookUrl) {
                 const { ContainerBuilder, TextDisplayBuilder, SeparatorBuilder, SeparatorSpacingSize } = require('discord.js');
                 const emojis = require('./emojis.json');
-                
+
                 const container = new ContainerBuilder()
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(
@@ -700,41 +690,41 @@ client.on('interactionCreate', async (interaction) => {
                             `-# Please contact the bot administrator to set up the bug report webhook.`
                         )
                     );
-                
+
                 return interaction.editReply({
                     components: [container],
-                    flags: require('discord.js').MessageFlags.IsPersistent | require('discord.js').MessageFlags.IsComponentsV2
+                    flags: require('discord.js').MessageFlags.IsComponentsV2
                 });
             }
-            
+
             const { WebhookClient, ContainerBuilder, TextDisplayBuilder, SectionBuilder, ThumbnailBuilder, SeparatorBuilder, SeparatorSpacingSize, MessageFlags } = require('discord.js');
             const emojis = require('./emojis.json');
-            
+
             // Create webhook with ContainerBuilder format
             const webhook = new WebhookClient({ url: webhookUrl });
-            
+
             const reportId = `BUG-${Date.now().toString(36).toUpperCase()}`;
-            
+
             // Format time in India Standard Time (IST - UTC+5:30)
             const now = new Date();
             const istOffset = 5.5 * 60 * 60 * 1000; // IST is UTC+5:30
             const istTime = new Date(now.getTime() + istOffset);
-            
+
             const day = String(istTime.getUTCDate()).padStart(2, '0');
             const month = String(istTime.getUTCMonth() + 1).padStart(2, '0');
             const year = String(istTime.getUTCFullYear()).slice(-2);
-            
+
             let hours = istTime.getUTCHours();
             const minutes = String(istTime.getUTCMinutes()).padStart(2, '0');
             const ampm = hours >= 12 ? 'PM' : 'AM';
             hours = hours % 12 || 12;
-            
+
             const formattedDate = `${day}-${month}-${year}`;
             const formattedTime = `${hours}:${minutes} ${ampm}`;
-            
+
             // Create webhook message with ContainerBuilder
             const webhookContainer = new ContainerBuilder();
-            
+
             const webhookSection = new SectionBuilder()
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(
@@ -750,7 +740,7 @@ client.on('interactionCreate', async (interaction) => {
                         .setDescription(interaction.user.username)
                         .setURL(interaction.user.displayAvatarURL({ size: 512, extension: 'png' }))
                 );
-            
+
             webhookContainer
                 .addSectionComponents(webhookSection)
                 .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))
@@ -759,16 +749,16 @@ client.on('interactionCreate', async (interaction) => {
                         `-# **Report ID:** \`${reportId}\` **Time:** \`${formattedDate}\` - \`${formattedTime}\``
                     )
                 );
-            
+
             await webhook.send({
                 content: `## <:staff:1441410969262751754> Bug Report!\n\n**User:** \`${interaction.user.username}\`\n**Title:** ${title}\n**Description:** ${description}\n**Expected Behavior:** ${expected}\n\n-# **Report ID:** \`${reportId}\` **Time:** \`${formattedDate}\` - \`${formattedTime}\``,
                 username: 'Nexus Bug Reports',
                 avatarURL: client.user.displayAvatarURL()
             });
-            
+
             // Send professional confirmation to user
             const container = new ContainerBuilder();
-            
+
             const section = new SectionBuilder()
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(
@@ -784,7 +774,7 @@ client.on('interactionCreate', async (interaction) => {
                         .setDescription('Bug Report')
                         .setURL(interaction.user.displayAvatarURL({ size: 256, extension: 'png' }))
                 );
-            
+
             container
                 .addSectionComponents(section)
                 .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))
@@ -793,18 +783,18 @@ client.on('interactionCreate', async (interaction) => {
                         `-# We appreciate your feedback and will investigate this issue as soon as possible.`
                     )
                 );
-            
+
             await interaction.editReply({
                 components: [container],
-                flags: require('discord.js').MessageFlags.IsPersistent | require('discord.js').MessageFlags.IsComponentsV2
+                flags: require('discord.js').MessageFlags.IsComponentsV2
             });
-            
+
         } catch (error) {
             console.error('Bug report submission error:', error);
             try {
                 const { ContainerBuilder, TextDisplayBuilder, SeparatorBuilder, SeparatorSpacingSize } = require('discord.js');
                 const emojis = require('./emojis.json');
-                
+
                 const container = new ContainerBuilder()
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(
@@ -819,16 +809,16 @@ client.on('interactionCreate', async (interaction) => {
                             `-# Please try again later or contact support if the issue persists.`
                         )
                     );
-                
+
                 if (interaction.deferred) {
                     await interaction.editReply({
                         components: [container],
-                        flags: require('discord.js').MessageFlags.IsPersistent | require('discord.js').MessageFlags.IsComponentsV2
+                        flags: require('discord.js').MessageFlags.IsComponentsV2
                     });
                 } else {
                     await interaction.reply({
                         components: [container],
-                        flags: require('discord.js').MessageFlags.IsPersistent | require('discord.js').MessageFlags.IsComponentsV2 | require('discord.js').MessageFlags.Ephemeral
+                        flags: require('discord.js').MessageFlags.IsComponentsV2 | require('discord.js').MessageFlags.Ephemeral
                     });
                 }
             } catch (e) {
@@ -845,32 +835,36 @@ client.on('interactionCreate', async (interaction) => {
             return;
         }
 
+        if (!interaction.inCachedGuild()) return interaction.reply({content: 'Use this command in a server.', flags: 64});
+        const denied = require('./helpers/permissionChecker').denial(interaction, interaction.commandName);
+        if (denied) return interaction.reply({content: denied, flags: 64});
+
         // Check cooldown
         const cooldownKey = `${interaction.user.id}_${interaction.commandName}`;
         const now = Date.now();
-        
+
         if (commandCooldowns.has(cooldownKey)) {
             const expirationTime = commandCooldowns.get(cooldownKey) + COMMAND_COOLDOWN;
-            
+
             if (now < expirationTime) {
                 const timeLeft = ((expirationTime - now) / 1000).toFixed(1);
                 const { MessageFlags, ContainerBuilder, TextDisplayBuilder } = require('discord.js');
                 const emojis = require('./emojis.json');
-                
+
                 const cooldownContainer = new ContainerBuilder()
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(
                             `${emojis.error} **Slow down!**\n\nPlease wait **${timeLeft}s** before using this command again.`
                         )
                     );
-                
-                return interaction.reply({ 
-                    components: [cooldownContainer], 
-                    flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral 
+
+                return interaction.reply({
+                    components: [cooldownContainer],
+                    flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
                 }).catch(() => {});
             }
         }
-        
+
         // Set cooldown
         commandCooldowns.set(cooldownKey, now);
         setTimeout(() => commandCooldowns.delete(cooldownKey), COMMAND_COOLDOWN);
@@ -882,17 +876,17 @@ client.on('interactionCreate', async (interaction) => {
 
             const { MessageFlags, ContainerBuilder, TextDisplayBuilder } = require('discord.js');
             const emojis = require('./emojis.json');
-            
+
             const errorContainer = new ContainerBuilder()
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(
                         `${emojis.error} **Command Error**\n\nAn error occurred while executing this command. Please try again later.`
                     )
                 );
-            
-            const errorMessage = { 
-                components: [errorContainer], 
-                flags: MessageFlags.IsPersistent | MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral 
+
+            const errorMessage = {
+                components: [errorContainer],
+                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
             };
 
             try {
@@ -923,7 +917,7 @@ async function registerCommands() {
     const commands = [];
 
     for (const command of client.commands.values()) {
-        commands.push(command.data.toJSON());
+        commands.push({ ...command.data.toJSON(), contexts: [0] });
     }
 
     const rest = new REST({ version: '10' }).setToken(config.BOT_TOKEN);
@@ -947,7 +941,7 @@ client.on('warn', (warning) => {
 process.on('unhandledRejection', (error, promise) => {
     console.error(`${colors.RED}[Unhandled Rejection]${colors.RESET}`, error);
     console.error('Promise:', promise);
-    
+
     // Log but don't crash
     logCrash(error, 'unhandledRejection');
 });
@@ -955,15 +949,15 @@ process.on('unhandledRejection', (error, promise) => {
 process.on('uncaughtException', (error, origin) => {
     console.error(`${colors.RED}[Uncaught Exception]${colors.RESET}`, error);
     console.error('Origin:', origin);
-    
+
     // Check if this is a recoverable LavaLink connection error
-    const isLavalinkError = error?.code === 'ETIMEDOUT' || 
-                           error?.code === 'ECONNREFUSED' || 
+    const isLavalinkError = error?.code === 'ETIMEDOUT' ||
+                           error?.code === 'ECONNREFUSED' ||
                            error?.code === 'ENOTFOUND' ||
                            error?.syscall === 'connect' ||
                            error?.message?.includes('LavaLink') ||
                            error?.message?.includes('Lavalink');
-    
+
     if (isLavalinkError) {
         // Don't crash for LavaLink connection errors - they're recoverable
         printError(`LavaLink connection error: ${error.message}`);
@@ -971,10 +965,10 @@ process.on('uncaughtException', (error, origin) => {
         logCrash(error, origin);
         return;
     }
-    
+
     // For other critical errors, crash the bot
     logCrash(error, origin);
-    
+
     // Try to save all queues before crashing
     try {
         const { saveAllQueues } = require('./helpers/queuePersistence');
@@ -983,7 +977,7 @@ process.on('uncaughtException', (error, origin) => {
     } catch (e) {
         console.error('Failed to save queues:', e);
     }
-    
+
     // Give time for logs to flush
     setTimeout(() => {
         process.exit(1);
@@ -994,18 +988,18 @@ process.on('uncaughtException', (error, origin) => {
 async function gracefulShutdown(signal) {
     console.log();
     printWarn(`Received ${signal} — shutting down gracefully`);
-    
+
     try {
         const { saveAllQueues } = require('./helpers/queuePersistence');
         saveAllQueues(client);
         printSuccess('Queues saved');
     } catch (e) { printError('Failed to save queues'); }
-    
+
     try {
         const { stopHealthMonitoring } = require('./helpers/healthCheck');
         stopHealthMonitoring(client);
     } catch (e) {}
-    
+
     try {
         if (client.poru && client.poru.players) {
             for (const player of client.poru.players.values()) {
@@ -1014,12 +1008,12 @@ async function gracefulShutdown(signal) {
             printSuccess('Players destroyed');
         }
     } catch (e) { printError('Failed to destroy players'); }
-    
+
     try {
         client.destroy();
         printSuccess('Discord disconnected');
     } catch (e) { printError('Failed to disconnect from Discord'); }
-    
+
     console.log();
     process.exit(0);
 }
