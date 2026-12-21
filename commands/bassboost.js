@@ -87,7 +87,7 @@ module.exports = {
                 // The EQ boost is sufficient for bass enhancement
 
                 // Only cap volume if above safe limit for bass boost (prevent clipping)
-                const currentVol = player.volume || 100;
+                const currentVol = player.volume ?? 100;
                 if (currentVol > VOLUME_LIMITS.BASS_BOOST) {
                     player.setVolume(VOLUME_LIMITS.BASS_BOOST);
                 }

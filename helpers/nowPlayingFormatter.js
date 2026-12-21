@@ -29,7 +29,7 @@ function formatNowPlayingMessage(track, player) {
     const author = removeEmojis(track.info.author || 'Unknown Artist');
     const duration = formatDuration(track.info.length || 0);
     const requester = track.info.requester?.username || track.info.requester?.tag || 'Unknown';
-    const volume = player?.volume || 100;
+    const volume = player?.volume ?? 100;
     const queueSize = player?.queue?.length || 0;
     const autoplayStatus = player?.autoplayEnabled ? 'On' : 'Off';
 

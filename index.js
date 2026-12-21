@@ -302,10 +302,7 @@ printInfo(`Lavalink nodes ${colors.GRAY}(${nodes.length})${colors.RESET}`);
 printLoading('Initializing music system');
 
 
-let lavaLinkConnected;
-const lavaLinkPromise = new Promise((resolve) => {
-    lavaLinkConnected = resolve;
-});
+const { readyNode, restore, failureMessage } = require('./helpers/playback');
 
 client.poru = new Poru(client, nodes, {
     library: 'discord.js',
@@ -330,51 +327,7 @@ client.poru = new Poru(client, nodes, {
     ] : []
 });
 
-// Add socket-level error handling to prevent uncaught exceptions
-if (client.poru && client.poru.nodes) {
-    client.poru.nodes.forEach(node => {
-        // Wrap node's socket/connection with error handlers
-        if (node.ws) {
-            node.ws.on('error', (error) => {
-                printError(`WebSocket error on ${node.name}: ${error.message}`);
-            });
-        }
-
-        // Add error handler for any future socket connections
-        const originalConnect = node.connect?.bind(node);
-        if (originalConnect) {
-            node.connect = async function(...args) {
-                try {
-                    const result = await originalConnect(...args);
-                    // Add error handler to the socket after connection
-                    if (this.ws) {
-                        this.ws.on('error', (error) => {
-                            printError(`WebSocket error on ${this.name}: ${error.message}`);
-                        });
-                    }
-                    return result;
-                } catch (error) {
-                    printError(`Connection error on ${this.name}: ${error.message}`);
-                    throw error;
-                }
-            };
-        }
-    });
-}
-
-// Strong Lavalink connection handling with automatic failover
-client.poru.on('nodeConnect', (node) => {
-    printSuccess(`LavaLink connected: ${node.name}`);
-    if (lavaLinkConnected) {
-        lavaLinkConnected(node);
-        lavaLinkConnected = null;
-    }
-
-    // Reset reconnection attempts on successful connection
-    if (node._reconnectAttempts) {
-        node._reconnectAttempts = 0;
-    }
-});
+client.poru.on('nodeConnect', node => printInfo('Audio socket opened on ' + node.name));
 
 client.poru.on('nodeReconnect', (node) => {
     printInfo(`LavaLink reconnecting: ${node.name}`);
@@ -383,35 +336,7 @@ client.poru.on('nodeReconnect', (node) => {
 client.poru.on('nodeDisconnect', (node, reason) => {
     printError(`LavaLink disconnected: ${node.name} - ${reason || 'Unknown reason'}`);
 
-    // Initialize reconnection tracking
-    if (!node._reconnectAttempts) {
-        node._reconnectAttempts = 0;
-    }
-
-    // Aggressive reconnection with exponential backoff
-    const attemptReconnect = () => {
-        if (!node || node.isConnected) return;
-
-        node._reconnectAttempts++;
-        const delay = Math.min(30000, 2000 * Math.pow(1.5, node._reconnectAttempts)); // Max 30s
-
-        printInfo(`Reconnecting to ${node.name} in ${(delay/1000).toFixed(1)}s (attempt ${node._reconnectAttempts})`);
-
-        setTimeout(async () => {
-            if (node.isConnected) return;
-
-            try {
-                await node.connect();
-                printSuccess(`Reconnected to ${node.name}`);
-                node._reconnectAttempts = 0;
-            } catch (err) {
-                printError(`Reconnection failed: ${err.message}`);
-                attemptReconnect(); // Keep trying
-            }
-        }, delay);
-    };
-
-    attemptReconnect();
+    // Poru owns the retry timer. A second connect attempt can create duplicate sessions.
 });
 
 client.poru.on('nodeError', (node, error) => {
@@ -422,16 +347,14 @@ client.poru.on('nodeError', (node, error) => {
     }
 });
 
-// Handle track errors gracefully
-client.poru.on('trackError', (player, track, error) => {
-    console.error(`Track error: ${track?.info?.title || 'Unknown'} - ${error?.message || error}`);
-
-    // Skip to next track on error
-    if (player && player.queue && player.queue.length > 0) {
-        player.skip();
-    } else if (player) {
-        player.destroy();
-    }
+// Poru advances on TrackExceptionEvent and TrackStuckEvent.
+client.poru.on('trackError', (player, track, event) => {
+    const message = failureMessage(track, event);
+    printError(message);
+    player._failedTrack = track;
+    if (player.loop === 'TRACK') player.setLoop('NONE');
+    const channel = client.channels.cache.get(player.textChannel);
+    if (channel?.isSendable()) channel.send({content: message}).catch(() => {});
 });
 
 // Handle player errors
@@ -483,6 +406,8 @@ client.once('clientReady', async () => {
     // Restore queues from previous session
     printLoading('Restoring queues');
     try {
+        const node = await readyNode(client.poru);
+        printSuccess('Lavalink session ready on ' + node.name);
         const { loadQueue } = require('./helpers/queuePersistence');
         const fs = require('fs');
         const path = require('path');
@@ -521,34 +446,8 @@ client.once('clientReady', async () => {
                         deaf: true,
                     });
 
-                    player.setVolume(queueData.volume || 100);
-                    player.setLoop(queueData.loop || 'NONE');
-                    player.autoplayEnabled = queueData.autoplayEnabled || false;
-
-                    for (const trackData of queueData.queue) {
-                        const resolved = await client.poru.resolve({
-                            query: trackData.uri,
-                            requester: { id: trackData.requester?.id, username: trackData.requester?.username }
-                        });
-                        if (resolved && resolved.tracks && resolved.tracks.length > 0) {
-                            player.queue.add(resolved.tracks[0]);
-                        }
-                    }
-
-                    if (queueData.currentTrack) {
-                        const resolved = await client.poru.resolve({
-                            query: queueData.currentTrack.uri,
-                            requester: { id: queueData.currentTrack.requester?.id, username: queueData.currentTrack.requester?.username }
-                        });
-                        if (resolved && resolved.tracks && resolved.tracks.length > 0) {
-                            player.queue.unshift(resolved.tracks[0]);
-                        }
-                    }
-
-                    if (player.queue.length > 0) {
-                        player.play();
-                        restoredCount++;
-                    }
+                    if (await restore(player, queueData)) restoredCount++;
+                    else await player.destroy();
                 } catch (err) {
                     printError(`Queue restore failed for ${guildId}: ${err.message}`);
                 }
@@ -562,19 +461,6 @@ client.once('clientReady', async () => {
         }
     } catch (error) {
         printError(`Queue restoration failed: ${error.message}`);
-    }
-
-    printLoading('Connecting to Lavalink');
-    try {
-        const node = await Promise.race([
-            lavaLinkPromise,
-            new Promise((_, reject) =>
-                setTimeout(() => reject(new Error('Connection timeout')), 10000)
-            )
-        ]);
-        printSuccess(`Lavalink connected  ${colors.GRAY}(${node.name})${colors.RESET}`);
-    } catch (error) {
-        printError(`LavaLink connection failed: ${error.message}`);
     }
 
     printLoading('Syncing slash commands');
@@ -986,6 +872,8 @@ process.on('uncaughtException', (error, origin) => {
 
 // Graceful shutdown handler
 async function gracefulShutdown(signal) {
+    if (client.shuttingDown) return;
+    client.shuttingDown = true;
     console.log();
     printWarn(`Received ${signal} — shutting down gracefully`);
 
@@ -1003,14 +891,14 @@ async function gracefulShutdown(signal) {
     try {
         if (client.poru && client.poru.players) {
             for (const player of client.poru.players.values()) {
-                try { player.destroy(); } catch (e) {}
+                try { await player.destroy(); } catch (e) {}
             }
             printSuccess('Players destroyed');
         }
     } catch (e) { printError('Failed to destroy players'); }
 
     try {
-        client.destroy();
+        await client.destroy();
         printSuccess('Discord disconnected');
     } catch (e) { printError('Failed to disconnect from Discord'); }
 

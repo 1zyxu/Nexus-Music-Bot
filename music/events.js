@@ -12,6 +12,7 @@ function setupMusicEvents(client) {
             const channel = client.channels.cache.get(player.textChannel);
             if (!channel) return;
 
+        player._failedTrack = null;
         player._lastPlayedTrack = track;
 
         // Aggressive Spotify track handling
@@ -33,10 +34,10 @@ function setupMusicEvents(client) {
                 }
 
                 // CRITICAL: Ensure volume is set (prevents no audio issue)
-                if (!player.volume || player.volume === 0) {
+                if (player.volume == null) {
                     const { loadVolume } = require('../helpers/volumeManager');
                     const savedVolume = loadVolume(player.guildId);
-                    const volumeToSet = Math.min(savedVolume || 100, 200);
+                    const volumeToSet = Math.min(savedVolume ?? 100, 200);
                     player.setVolume(volumeToSet);
                     console.log(`[Audio] Volume set to ${volumeToSet}% for guild ${player.guildId}`);
                 } else {
@@ -116,6 +117,7 @@ function setupMusicEvents(client) {
                     `https://discord.com/api/v10/channels/${voiceChannel.id}/voice-status`,
                     { status: statusText },
                     {
+                        timeout: 2500,
                         headers: {
                             'Authorization': `Bot ${client.token}`,
                             'Content-Type': 'application/json'
@@ -127,6 +129,7 @@ function setupMusicEvents(client) {
             // Silently fail - voice status is not critical
         }
 
+        if (player.currentTrack !== track || player._failedTrack) return;
         // Save queue to file when track starts
         saveQueue(player.guildId, player);
 
@@ -308,7 +311,7 @@ function setupMusicEvents(client) {
                     switch (interaction.customId) {
                         case 'music_pause_resume': {
                             const wasPaused = player.isPaused;
-                            player.pause(!player.isPaused);
+                            await player.pause(!player.isPaused);
                             const track = player.currentTrack;
                             const action = wasPaused ? 'resumed' : 'paused';
                             const position = formatDur(player.position || 0);
@@ -581,6 +584,7 @@ function setupMusicEvents(client) {
                     `https://discord.com/api/v10/channels/${voiceChannel.id}/voice-status`,
                     { status: '' },
                     {
+                        timeout: 2500,
                         headers: {
                             'Authorization': `Bot ${client.token}`,
                             'Content-Type': 'application/json'
@@ -653,6 +657,12 @@ function setupMusicEvents(client) {
             return;
         }
 
+        if (!client.shuttingDown) deleteQueue(player.guildId);
+        if (player._failedTrack) {
+            player.isPlaying = false;
+            player.currentTrack = null;
+            return;
+        }
         if (!player.autoplayEnabled) {
             if (channel) {
                 const container = new ContainerBuilder()
@@ -877,6 +887,7 @@ function setupMusicEvents(client) {
                     `https://discord.com/api/v10/channels/${voiceChannel.id}/voice-status`,
                     { status: '' },
                     {
+                        timeout: 2500,
                         headers: {
                             'Authorization': `Bot ${client.token}`,
                             'Content-Type': 'application/json'
@@ -893,7 +904,7 @@ function setupMusicEvents(client) {
         }
 
             // Delete queue file when player is destroyed
-            deleteQueue(player.guildId);
+            if (!client.shuttingDown) deleteQueue(player.guildId);
         } catch (error) {
             console.error('Error in playerDestroy event:', error);
         }

@@ -45,7 +45,7 @@ module.exports = {
             return message.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
         }
 
-        player.setVolume(volume);
+        await player.setVolume(volume);
 
         const container = new ContainerBuilder()
             .addTextDisplayComponents(new TextDisplayBuilder().setContent(`${emojis.volume} Volume set to **${volume}%**.`));

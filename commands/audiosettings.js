@@ -105,7 +105,7 @@ module.exports = {
                     `## Audio Settings\n\n` +
                     `Configure studio-grade audio processing for maximum quality.\n\n` +
                     `**Active:** ${statusText}\n` +
-                    `**Volume:** \`${player.volume || 100}%\``
+                    `**Volume:** \`${player.volume ?? 100}%\``
                 )
             )
             .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))

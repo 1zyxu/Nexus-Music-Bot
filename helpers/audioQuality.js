@@ -290,7 +290,7 @@ function validateAudioQuality(player) {
         valid: issues.length === 0,
         issues,
         warnings,
-        currentVolume: player.volume || 100,
+        currentVolume: player.volume ?? 100,
         hasFilters: !!player.filters,
         hasEQ: player.filters && typeof player.filters.setEqualizer === 'function'
     };

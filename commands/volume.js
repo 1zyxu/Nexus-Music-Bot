@@ -62,7 +62,7 @@ module.exports = {
         const validation = validateVolume(requestedLevel);
 
         // Set validated volume
-        player.setVolume(validation.volume);
+        await player.setVolume(validation.volume);
 
         // No need for soft limiter - Lavalink handles this internally
         // Applying filters can cause audio quality degradation

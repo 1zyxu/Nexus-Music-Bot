@@ -57,7 +57,7 @@ module.exports = {
         };
         const cleanTitle = removeEmojis(track.info.title);
 
-        player.pause(true);
+        await player.pause(true);
         player._lastPauseResumeTime = now;
 
         // Update the Now Playing message buttons

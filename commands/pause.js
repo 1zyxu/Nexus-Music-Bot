@@ -98,7 +98,7 @@ module.exports = {
         const { formatDuration } = require('../helpers/musicHelpers');
         const position = formatDuration(player.position || 0);
 
-        player.pause(true);
+        await player.pause(true);
 
         // Aggressive mode - update buttons without waiting
         if (player.nowPlayingMessage && player.nowPlayingMessage.editable) {

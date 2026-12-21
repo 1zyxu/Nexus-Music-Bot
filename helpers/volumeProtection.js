@@ -130,7 +130,7 @@ function getProtectionStatus(player) {
         };
     }
     
-    const currentVolume = player.volume || 100;
+    const currentVolume = player.volume ?? 100;
     const validation = validateVolume(currentVolume);
     
     return {
@@ -162,7 +162,7 @@ function autoAdjustVolume(player, options = {}) {
     }
     
     try {
-        let newVolume = targetVolume || player.volume || 100;
+        let newVolume = targetVolume ?? player.volume ?? 100;
         
         // Validate and adjust
         const validation = validateVolume(newVolume, useRecommended);

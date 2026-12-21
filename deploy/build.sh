@@ -16,7 +16,7 @@ fetch youtube.jar https://github.com/lavalink-devs/youtube-source/releases/downl
 fetch sqlite.tgz https://github.com/TryGhost/node-sqlite3/releases/download/v5.1.7/sqlite3-v5.1.7-napi-v6-linux-x64.tar.gz 6d1f7a95e5aca90db1fd6a2839380a021d5ee23d46f2d7c520ded094da813fed
 node=node-v24.24.0-linux-x64
 fetch "$node.tar.xz" "https://nodejs.org/dist/v24.24.0/$node.tar.xz" e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17
-javac --release 21 -d "$stage/classes" deploy/Launcher.java
+javac --release 21 -d "$stage/classes" deploy/Launcher.java deploy/Bundle.java
 jar --create --file "$stage/server.jar" --main-class Launcher -C "$stage/classes" .
 cp "$cache/Lavalink.jar" "$stage"/nexus/
 cp "$cache/youtube.jar" "$stage"/nexus/plugins/
@@ -29,7 +29,10 @@ done
 cd "$stage"/nexus
 npm ci --omit=dev --ignore-scripts --os=linux --cpu=x64 --libc=glibc --no-audit --no-fund
 tar -xzf "$cache/sqlite.tgz" -C node_modules/sqlite3
+COPYFILE_DISABLE=1 zip -qr -1 ../runtime.zip . -x 'config.yml' '*.db*' 'logs/*' '*.log' '*/.DS_Store'
 cd ..
-COPYFILE_DISABLE=1 zip -qr -1 Nexus-server.zip server.jar nexus -x '*/config.yml' '*.db*' '*/logs/*' '*.log' '*/.DS_Store'
-cp server.jar "$project/dist/server.jar"
+shasum -a 256 runtime.zip | cut -d' ' -f1 >release.txt
+jar --update --file server.jar --no-compress runtime.zip release.txt
+COPYFILE_DISABLE=1 zip -q -0 Nexus-server.zip server.jar nexus/config.example.yml
+mv server.jar "$project/dist/server.jar"
 mv Nexus-server.zip "$project/dist/Nexus-server.zip"

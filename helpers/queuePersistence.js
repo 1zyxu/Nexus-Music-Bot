@@ -46,7 +46,7 @@ function saveQueue(guildId, player) {
             })),
             voiceChannel: player.voiceChannel,
             textChannel: player.textChannel,
-            volume: player.volume || 100,
+            volume: player.volume ?? 100,
             loop: player.loop || 'NONE',
             isPaused: player.isPaused || false,
             autoplayEnabled: player.autoplayEnabled || false,
@@ -54,7 +54,9 @@ function saveQueue(guildId, player) {
         };
 
         const filePath = path.join(QUEUE_DIR, `${guildId}.json`);
-        fs.writeFileSync(filePath, JSON.stringify(queueData, null, 2));
+        const temp = filePath + '.tmp';
+        fs.writeFileSync(temp, JSON.stringify(queueData), {mode: 0o600});
+        fs.renameSync(temp, filePath);
         // Queue saved silently
     } catch (error) {
         console.error(`\x1b[31m[Queue Persistence]\x1b[0m Error saving queue for guild ${guildId}:`, error.message);

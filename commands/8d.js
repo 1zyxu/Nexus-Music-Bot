@@ -93,7 +93,7 @@ module.exports = {
                 }
 
                 // Only cap volume if above safe limit
-                const currentVol = player.volume || 100;
+                const currentVol = player.volume ?? 100;
                 if (currentVol > VOLUME_LIMITS.EIGHT_D) {
                     player.setVolume(VOLUME_LIMITS.EIGHT_D);
                 }

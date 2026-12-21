@@ -39,6 +39,12 @@ public class Launcher {
     }
 
     public static void main(String[] args) throws Exception {
+        Bundle.install(root.toPath());
+        if (args.length == 1 && args[0].equals("--extract-only")) return;
+        if (!new File(root, "config.yml").isFile()) {
+            System.err.println("[Nexus] Copy nexus/config.example.yml to nexus/config.yml and fill in Discord settings.");
+            System.exit(2);
+        }
         var node = new File(root, "node");
         if (!node.canExecute() && !node.setExecutable(true, true)) throw new IOException("Cannot execute nexus/node");
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {

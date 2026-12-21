@@ -74,3 +74,49 @@ test('Check prefix and event modules', () => {
     for (const dir of ['events','prefixCommands']) for (const file of fs.readdirSync(dir).filter(f=>f.endsWith('.js')))
         assert.equal(typeof require('../'+dir+'/'+file).execute,'function');
 });
+
+const { restore, readyNode, failureMessage } = require('../helpers/playback');
+test('Wait for an actual Lavalink session before restoring a queue',async () => {
+    const node = { isConnected:true };
+    const poru = {nodes:new Map([['local',node]])};
+    setTimeout(() => { node.sessionId='test'; },20);
+    assert.equal((await readyNode(poru,500)).sessionId,'test');
+    await assert.rejects(readyNode({nodes:new Map()},10),/session/);
+});
+test('Restore track order, mute, position, pause and loop even if one URL expired', async () => {
+    const queue = [];
+    const player = {
+        queue:{get length(){return queue.length;},add:track=>queue.push(track)}, poru:{resolve:async({query})=>{
+            if (query === 'missing') return {tracks:[]};
+            return {tracks:[{info:{uri:query,isSeekable:true,length:20000}}]};
+        }},
+        setVolume(v){this.volume=v;}, setLoop(v){this.loop=v;}, pause(v){this.isPaused=v;},
+        seekTo(v){this.position=v;}, play(){this.currentTrack=queue.shift();}
+    };
+    assert.ok(await restore(player, {currentTrack:{uri:'first',position:5500},
+        queue:[{uri:'missing'},{uri:'last'}],volume:0,isPaused:true,loop:'QUEUE'}));
+    assert.equal(player.currentTrack.info.uri,'first');
+    assert.equal(queue[0].info.uri,'last');
+    assert.equal(player.volume,0);
+    assert.equal(player.position,5500);
+    assert.equal(player.isPaused,true);
+    assert.equal(player.loop,'QUEUE');
+});
+test('Track errors show a short actionable message without raw exceptions', () => {
+    const notice=failureMessage({info:{sourceName:'youtube'}},{exception:{message:'login required trace data'}});
+    assert.match(notice,/YouTube/);
+    assert.doesNotMatch(notice,/trace data/);
+});
+test('All command modules reference existing local files and defined icons', () => {
+    const path = require('node:path');
+    const icons = require('../emojis.json');
+    for(const dir of ['commands','prefixCommands','events','music','helpers','database','database/models']) {
+        for(const file of fs.readdirSync(dir).filter(f=>f.endsWith('.js'))) {
+            const src=fs.readFileSync(path.join(dir,file),'utf8');
+            for(const [,ref] of src.matchAll(/require\(['"](\.[^'"]+)['"]\)/g))
+                assert.ok(require.resolve(path.resolve(dir,ref)));
+            for(const [,key] of src.matchAll(/\bemojis\.(\w+)/g))
+                if(key !== 'json')assert.ok(Object.hasOwn(icons,key),file+' '+key);
+        }
+    }
+});
