@@ -44,7 +44,7 @@ module.exports = {
         player.destroy();
 
         const container = new ContainerBuilder()
-            .addTextDisplayComponents(new TextDisplayBuilder().setContent(`${emojis.stop} Stopped music and cleared the queue.`));
+            .addTextDisplayComponents(new TextDisplayBuilder().setContent(`Stopped music and cleared the queue.`));
 
         return message.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
     },

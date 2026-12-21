@@ -85,12 +85,12 @@ module.exports = {
             const buttons = new ActionRowBuilder().addComponents(
                 new ButtonBuilder()
                     .setCustomId(`playlisttracks_prev_${page}`)
-                    .setEmoji(emojis.prevPage)
+                    .setLabel('Previous')
                     .setStyle(ButtonStyle.Secondary)
                     .setDisabled(page === 1),
                 new ButtonBuilder()
                     .setCustomId(`playlisttracks_next_${page}`)
-                    .setEmoji(emojis.nextPage)
+                    .setLabel('Next')
                     .setStyle(ButtonStyle.Secondary)
                     .setDisabled(page === totalPages)
             );
@@ -98,7 +98,7 @@ module.exports = {
             const container = new ContainerBuilder();
 
             container.addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(`## ${emojis.music} ${playlistName}`)
+                new TextDisplayBuilder().setContent(`## ${playlistName}`)
             );
 
             container.addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true));

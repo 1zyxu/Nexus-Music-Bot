@@ -79,7 +79,7 @@ module.exports = {
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
-                    `### Playing Previous Track ${emojis.back}\n\n` +
+                    `### Playing Previous Track\n\n` +
                     `Now playing: **[${cleanTitle}](${previousTrack.info.uri})**`
                 )
             )

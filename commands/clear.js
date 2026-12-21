@@ -64,7 +64,7 @@ module.exports = {
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
-                    `### Queue Cleared ${emojis.clear}\n\n` +
+                    `### Queue Cleared\n\n` +
                     `Queue has been cleared successfully.`
                 )
             )

@@ -6,7 +6,7 @@ lavalink:
     password: ${NEXUS_AUDIO_KEY}
     sources:
       youtube: false
-      local: false
+      local: true
       http: false
       soundcloud: true
     opusEncodingQuality: 10

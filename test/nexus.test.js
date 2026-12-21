@@ -41,7 +41,7 @@ test('Track labels and time formatting', () => {
 test('Muted, paused, live and missing artwork states', () => {
     const player={currentTrack:{info},queue:[],volume:0,isPaused:true,position:5000000};
     const card = JSON.stringify(playerView(player));
-    for (const value of ['PAUSED','0% volume','1:00:00','Cover art']) assert.ok(card.includes(value));
+    for (const value of ['Paused','0%','1:00:00','Cover art']) assert.ok(card.includes(value));
     assert.match(JSON.stringify(playerView(player,{info:{isStream:true}})), /LIVE/);
 });
 test('Queue changes keep one message and invalidate stale selections', async () => {
@@ -117,6 +117,55 @@ test('All command modules reference existing local files and defined icons', () 
                 assert.ok(require.resolve(path.resolve(dir,ref)));
             for(const [,key] of src.matchAll(/\bemojis\.(\w+)/g))
                 if(key !== 'json')assert.ok(Object.hasOwn(icons,key),file+' '+key);
+        }
+    }
+});
+
+const {releaseSlug,verifiedRelease} = require('../helpers/labelAudio');
+test('Only NCS results qualify for official label matching', () => {
+    const info = {title:'Cartoon, Jéja - On & On (feat. Daniel Levi) | NCS', identifier:'K4DyBUG242c', sourceName:'youtube'};
+    assert.equal(releaseSlug(info),'onandon');
+    assert.equal(releaseSlug({...info, title:'Artist - Other recording'}),undefined);
+    assert.equal(releaseSlug({...info, identifier:'../file.mp3'}),undefined);
+});
+test('Require exact YouTube ID and official audio host on label page', () => {
+    const page = '<a href="https://www.youtube.com/watch?v=K4DyBUG242c"></a>' +
+        '<script type="application/ld+json">'+JSON.stringify({'@graph':[{
+            '@type':'MusicRecording', url:'https://ncs.io/onandon', name:'On & On',
+            byArtist:[{name:'Cartoon'}],audio:{contentUrl:'https://audio.ncs.io/onandon/original-abc.mp3'}
+        }]})+'</script>';
+    const match = html => verifiedRelease(html,'onandon','K4DyBUG242c');
+    assert.equal(match(page).title,'On & On');
+    assert.equal(match(page.replace('K4DyBUG242c','other')),undefined);
+    assert.equal(match(page.replace('audio.ncs.io','other.example')),undefined);
+});
+test('Metadata fallback accepts only exact single-video YouTube links', () => {
+    const {videoId}=require('../helpers/labelAudio');
+    assert.equal(videoId('https://youtu.be/K4DyBUG242c?t=20'),'K4DyBUG242c');
+    assert.equal(videoId('https://www.youtube.com/watch?v=K4DyBUG242c'),'K4DyBUG242c');
+    assert.equal(videoId('https://www.youtube.com/watch?v=K4DyBUG242c&list=playlist'),undefined);
+    assert.equal(videoId('https://example.org/watch?v=K4DyBUG242c'),undefined);
+});
+test('Queue cards show compact confirmations and render without artwork', () => {
+    const {trackAdded,playlistAdded}=require('../helpers/playerView');
+    const track = {info:{title:'Example',author:'Artist',length:174000,uri:'https://example.org/song'}};
+    const single = JSON.stringify(trackAdded(track,1,'listener'));
+    for(const value of ['Track Added','#1','2:54','listener','Artist']) assert.ok(single.includes(value));
+    assert.doesNotMatch(single,/Cover art|\p{Extended_Pictographic}/u);
+    const list = playlistAdded(50,'Example Mix').toJSON();
+    assert.equal(list.accent_color,0xbfffa7);
+    assert.equal(list.components.length,1);
+    assert.match(list.components[0].content,/Added \*\*50\*\* tracks from \*\*Example Mix\*\*/);
+    const playing=JSON.stringify(playerView({currentTrack:track,queue:[track],volume:0,position:1000}));
+    for (const value of ['Now Playing','5m 48s','1 song','0%','0:01']) assert.ok(playing.includes(value));
+});
+test('No decorative emoji or unavailable custom emoji in player responses', () => {
+    const icons=JSON.stringify(require('../emojis.json'));
+    assert.doesNotMatch(icons,/\p{Extended_Pictographic}|<a?:\w+:\d+>/u);
+    for(const dir of ['commands','prefixCommands','music']) {
+        for(const file of fs.readdirSync(dir).filter(f=>f.endsWith('.js'))) {
+            const source = fs.readFileSync(dir+'/'+file,'utf8');
+            assert.doesNotMatch(source,/<a?:\w+:\d+>|[🎵💜🎧✅❌]/u,file);
         }
     }
 });

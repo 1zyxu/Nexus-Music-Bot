@@ -94,7 +94,7 @@ module.exports = {
         const headerSection = new SectionBuilder()
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
-                    `## ${emojis.lyrics} Lyrics\n\n` +
+                    `## Lyrics\n\n` +
                     `**${embedArtist}** - **${embedTitle}**\n\n` +
                     `-# Use \`/lyrics\` for live synced lyrics with translation!`
                 )

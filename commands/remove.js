@@ -83,7 +83,7 @@ module.exports = {
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
-                    `### Track Removed ${emojis.remove}\n\n` +
+                    `### Track Removed\n\n` +
                     `**[${cleanTitle}](${trackUri})** removed from queue.`
                 )
             )

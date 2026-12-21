@@ -100,7 +100,7 @@ module.exports = {
 
                 const container = new ContainerBuilder()
                     .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`${emojis.bassboost} **Bass Boost Enabled**\n\nEnhanced low-frequency response for powerful bass. Volume: ${player.volume}%.`)
+                        new TextDisplayBuilder().setContent(`**Bass Boost Enabled**\n\nEnhanced low-frequency response for powerful bass. Volume: ${player.volume}%.`)
                     );
                 return interaction.editReply({
                     components: [container],

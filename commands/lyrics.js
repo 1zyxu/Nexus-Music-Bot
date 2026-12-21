@@ -332,7 +332,7 @@ module.exports = {
         const headerSection = new SectionBuilder()
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
-                    `## ${emojis.lyrics} Live Lyrics\n\n` +
+                    `## Live Lyrics\n\n` +
                     `**${embedArtist}** - **${embedTitle}**\n\n` +
                     `-# ${hasSyncedLyrics ? 'Synced lyrics available • Live highlighting enabled' : 'Static lyrics'}`
                 )
@@ -390,7 +390,7 @@ module.exports = {
                     const updatedSection = new SectionBuilder()
                         .addTextDisplayComponents(
                             new TextDisplayBuilder().setContent(
-                                `## ${emojis.lyrics} Live Lyrics\n\n` +
+                                `## Live Lyrics\n\n` +
                                 `**${player._lyricsData.artist}** - **${player._lyricsData.title}**\n\n` +
                                 `-# ${hasSyncedLyrics ? 'Synced lyrics • Currently playing line is **bold**' : 'Static lyrics'}`
                             )
@@ -470,7 +470,7 @@ module.exports = {
                     const chunkContainer = new ContainerBuilder()
                         .addTextDisplayComponents(
                             new TextDisplayBuilder().setContent(
-                                k === 0 ? `## ${emojis.lyrics} Full Lyrics (Part ${k + 1}/${Math.min(chunks.length, 3)})\n\n${chunks[k]}` : chunks[k]
+                                k === 0 ? `## Full Lyrics (Part ${k + 1}/${Math.min(chunks.length, 3)})\n\n${chunks[k]}` : chunks[k]
                             )
                         );
 
@@ -511,7 +511,7 @@ module.exports = {
                 const translatedSection = new SectionBuilder()
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(
-                            `## ${emojis.lyrics} Translated Lyrics\n\n` +
+                            `## Translated Lyrics\n\n` +
                             `**${player._lyricsData.artist}** - **${player._lyricsData.title}**\n\n` +
                             `-# Language: ${targetLang === 'original' ? 'Original' : targetLang.toUpperCase()}`
                         )

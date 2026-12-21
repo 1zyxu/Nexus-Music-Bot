@@ -103,7 +103,7 @@ module.exports = {
 
                 const container = new ContainerBuilder()
                     .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`${emojis.nightcore} **Nightcore Enabled**\n\nHigher pitch and faster tempo applied.\n\n-# Volume: ${player.volume}%`)
+                        new TextDisplayBuilder().setContent(`**Nightcore Enabled**\n\nHigher pitch and faster tempo applied.\n\n-# Volume: ${player.volume}%`)
                     );
                 return interaction.editReply({
                     components: [container],

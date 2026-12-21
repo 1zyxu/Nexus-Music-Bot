@@ -70,7 +70,7 @@ module.exports = {
         }
 
         const container = new ContainerBuilder()
-            .addTextDisplayComponents(new TextDisplayBuilder().setContent(`${emojis.wave} Disconnected from the voice channel.`));
+            .addTextDisplayComponents(new TextDisplayBuilder().setContent(`Disconnected from the voice channel.`));
 
         return interaction.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
     },

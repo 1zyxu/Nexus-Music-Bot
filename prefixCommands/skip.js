@@ -49,7 +49,7 @@ module.exports = {
         player.skip();
 
         const container = new ContainerBuilder()
-            .addTextDisplayComponents(new TextDisplayBuilder().setContent(`${emojis.skip} Skipped the current track.`));
+            .addTextDisplayComponents(new TextDisplayBuilder().setContent(`Skipped the current track.`));
 
         return message.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
     },

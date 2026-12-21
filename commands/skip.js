@@ -106,7 +106,7 @@ module.exports = {
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
-                    `### Track Skipped ${emojis.skip}\n\n` +
+                    `### Track Skipped\n\n` +
                     `**${trackTitle}** has been skipped.`
                 )
             )

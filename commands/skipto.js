@@ -109,7 +109,7 @@ module.exports = {
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
-                    `### Skipped to Track ${emojis.skip}\n\n` +
+                    `### Skipped to Track\n\n` +
                     `Now playing: **[${cleanTitle}](${trackUri})**`
                 )
             )

@@ -72,7 +72,7 @@ module.exports = {
 
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(`## ${emojis.music} Share Playlist: ${playlist.name}`)
+                new TextDisplayBuilder().setContent(`## Share Playlist: ${playlist.name}`)
             )
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(

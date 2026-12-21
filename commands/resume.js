@@ -49,7 +49,7 @@ module.exports = {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(
-                        `${emojis.resume} **Already Playing**\n\n` +
+                        `**Already Playing**\n\n` +
                         `The music is already playing.`
                     )
                 );
@@ -137,7 +137,7 @@ module.exports = {
 
         const trackTitle = track?.info?.title || 'Unknown Track';
         const trackUri = track?.info?.uri || '#';
-        const state = `✅ [${trackTitle}](${trackUri}) \`resumed\` by ${interaction.user} at \`${position}\``;
+        const state = `✓ [${trackTitle}](${trackUri}) \`resumed\` by ${interaction.user} at \`${position}\``;
         const container = new ContainerBuilder()
             .addTextDisplayComponents(new TextDisplayBuilder().setContent(state));
 

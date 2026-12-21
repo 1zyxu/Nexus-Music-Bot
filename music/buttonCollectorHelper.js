@@ -26,7 +26,7 @@ function setupButtonCollector(message, player, client, getControlButtonRow) {
                     const track = player.currentTrack;
                     const action = player.isPaused ? 'paused' : 'resumed';
                     const position = require('../helpers/musicHelpers').formatDuration(player.position || 0);
-                    const state = `✅ [${track.info.title}](${track.info.uri}) \`${action}\` by ${interaction.user} at \`${position}\``;
+                    const state = `✓ [${track.info.title}](${track.info.uri}) \`${action}\` by ${interaction.user} at \`${position}\``;
 
                     const queueEmpty = !player.queue || player.queue.length === 0;
                     const loopMode = (player.loop === 'TRACK' || player.loop === 'QUEUE') ? 1 : 0;
@@ -58,7 +58,7 @@ function setupButtonCollector(message, player, client, getControlButtonRow) {
                         });
                     }
                     const track = player.currentTrack;
-                    const state = `✅ [${track.info.title}](${track.info.uri}) \`skipped\` by ${interaction.user}`;
+                    const state = `✓ [${track.info.title}](${track.info.uri}) \`skipped\` by ${interaction.user}`;
                     player.skip();
                     const Container = new ContainerBuilder()
                         .addTextDisplayComponents(new TextDisplayBuilder().setContent(state));
@@ -70,7 +70,7 @@ function setupButtonCollector(message, player, client, getControlButtonRow) {
                 }
                 case 'music_stop': {
                     const track = player.currentTrack;
-                    const state = `✅ [${track.info.title}](${track.info.uri}) Playback \`stopped\` by ${interaction.user}`;
+                    const state = `✓ [${track.info.title}](${track.info.uri}) Playback \`stopped\` by ${interaction.user}`;
 
                     const disabledRow = getControlButtonRow(false, 0, true, true);
 
@@ -99,11 +99,11 @@ function setupButtonCollector(message, player, client, getControlButtonRow) {
                     let newLoopMode;
                     if (player.loop === 'NONE' || !player.loop) {
                         player.setLoop('TRACK');
-                        msg = `✅ [${track.info.title}](${track.info.uri}) Loop mode \`ON\` by ${interaction.user}`;
+                        msg = `✓ [${track.info.title}](${track.info.uri}) Loop mode \`ON\` by ${interaction.user}`;
                         newLoopMode = 1;
                     } else {
                         player.setLoop('NONE');
-                        msg = `✅ [${track.info.title}](${track.info.uri}) Loop mode \`OFF\` by ${interaction.user}`;
+                        msg = `✓ [${track.info.title}](${track.info.uri}) Loop mode \`OFF\` by ${interaction.user}`;
                         newLoopMode = 0;
                     }
 
@@ -137,7 +137,7 @@ function setupButtonCollector(message, player, client, getControlButtonRow) {
                     }
                     const track = player.currentTrack;
                     player.queue.shuffle();
-                    const state = `✅ [${track.info.title}](${track.info.uri}) Shuffle mode \`ON\` by ${interaction.user}`;
+                    const state = `✓ [${track.info.title}](${track.info.uri}) Shuffle mode \`ON\` by ${interaction.user}`;
                     const Container = new ContainerBuilder()
                         .addTextDisplayComponents(new TextDisplayBuilder().setContent(state));
                     await interaction.reply({

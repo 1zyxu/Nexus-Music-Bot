@@ -49,7 +49,7 @@ module.exports = {
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
-                    `### Rewound Track ${emojis.back}\n\n` +
+                    `### Rewound Track\n\n` +
                     `Jumped back **${seconds}s** in the track.`
                 )
             )

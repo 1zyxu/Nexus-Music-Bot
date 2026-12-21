@@ -58,7 +58,7 @@ module.exports = {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(
-                        `${emojis.pause} **Already Paused**\n\n` +
+                        `**Already Paused**\n\n` +
                         `The music is already paused.`
                     )
                 );
@@ -147,7 +147,7 @@ module.exports = {
             } catch (e) {}
         }
 
-        const state = `✅ [${track.info.title}](${track.info.uri}) \`paused\` by ${interaction.user} at \`${position}\``;
+        const state = `✓ [${track.info.title}](${track.info.uri}) \`paused\` by ${interaction.user} at \`${position}\``;
         const container = new ContainerBuilder()
             .addTextDisplayComponents(new TextDisplayBuilder().setContent(state));
 

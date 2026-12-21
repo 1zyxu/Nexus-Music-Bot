@@ -78,7 +78,7 @@ module.exports = {
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
-                    `### Music Stopped ${emojis.stop}\n\n` +
+                    `### Music Stopped\n\n` +
                     `Music has been stopped and queue cleared.`
                 )
             )

@@ -44,19 +44,19 @@ module.exports = {
             const buttons = new ActionRowBuilder().addComponents(
                 new ButtonBuilder()
                     .setCustomId(`playlistlist_prev_${page}`)
-                    .setEmoji(emojis.prevPage)
+                    .setLabel('Previous')
                     .setStyle(ButtonStyle.Secondary)
                     .setDisabled(page === 1),
                 new ButtonBuilder()
                     .setCustomId(`playlistlist_next_${page}`)
-                    .setEmoji(emojis.nextPage)
+                    .setLabel('Next')
                     .setStyle(ButtonStyle.Secondary)
                     .setDisabled(page === totalPages)
             );
 
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(`## ${emojis.music} Your Playlists`)
+                    new TextDisplayBuilder().setContent(`## Your Playlists`)
                 )
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(list)

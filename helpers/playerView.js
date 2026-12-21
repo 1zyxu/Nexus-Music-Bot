@@ -21,22 +21,57 @@ function title(info) {
     } catch {}
     return label;
 }
-function playerView(player, track = player.currentTrack) {
+function duration(ms) {
+    const parts = clock(ms).split(':').map(Number);
+    const seconds = parts.pop();
+    const minutes = parts.pop();
+    return [parts.length && parts[0] + 'h', minutes + 'm', seconds + 's'].filter(Boolean).join(' ');
+}
+
+function cardWithArt(track, heading, color) {
     const info = track.info;
-    const live = info.isStream || !info.length;
-    const elapsed = Math.min(info.length || 0, Math.max(0, player.position || 0));
-    const step = live ? 0 : Math.round(15 * elapsed / info.length);
-    const progress = live ? '●  LIVE' : clock(elapsed) + '  ' + '━'.repeat(step) + '●' + '─'.repeat(15-step) + '  ' + clock(info.length);
-    const card = new ContainerBuilder().setAccentColor(player.isPaused ? 0xf5af52 : accent);
-    const body = text(`-# NEXUS   /   ${player.isPaused ? 'PAUSED' : 'NOW PLAYING'}\n### ${title(info)}\n${clean(info.author)}\n\n${progress}`);
-    const image = info.artworkUrl || track.pluginInfo?.artworkUrl || info.thumbnail ||
+    const card = new ContainerBuilder();
+    if (color) card.setAccentColor(color);
+    const body = text(`## ${heading}\n**${title(info)}** by **${clean(info.author)}**`);
+    const image = info.artworkUrl || track.pluginInfo?.artworkUrl || info.image || info.thumbnail ||
         (info.sourceName === 'youtube' && info.identifier && 'https://i.ytimg.com/vi/' + info.identifier + '/hqdefault.jpg');
     if (image && image.length < 1024 && /^https:\/\/[^\s]+$/.test(image) && URL.canParse(image)) {
         card.addSectionComponents(new SectionBuilder().addTextDisplayComponents(body)
             .setThumbnailAccessory(new ThumbnailBuilder().setURL(image).setDescription('Cover art')));
     } else card.addTextDisplayComponents(body);
-    const next = player.queue[0]?.info;
-    return card.addSeparatorComponents(new SeparatorBuilder()).addTextDisplayComponents(
-        text(`**Up next**   ${next ? clean(next.title, 55) : 'Use \`/play\` to add a track'}\n-# ${player.queue.length} queued   •   ${player.volume ?? 100}% volume   •   Autoplay ${player.autoplayEnabled ? 'on' : 'off'}   •   Requested by ${clean(info.requester?.username || track.requester?.username || 'Nexus', 32)}`));
+    return card;
 }
-module.exports = { playerView, title, clean, accent, text, clock };
+
+function by(name) {
+    return '`' + String(name || 'Nexus').replace(/[`\r\n]/g, '').slice(0, 40) + '`';
+}
+
+function trackAdded(track, position, requester) {
+    const info = track.info;
+    return cardWithArt(track, 'Track Added').addSeparatorComponents(new SeparatorBuilder())
+        .addTextDisplayComponents(text(`-# Position: \`#${position}\` • Duration: \`${info.isStream ? 'Live' : clock(info.length)}\` • By: ${by(requester)}`));
+}
+
+function playlistAdded(count, name) {
+    return new ContainerBuilder().setAccentColor(0xbfffa7).addTextDisplayComponents(
+        text(`✓ Added **${count}** ${count === 1 ? 'track' : 'tracks'} from **${clean(name)}** to the queue.`));
+}
+
+function playerView(player, track = player.currentTrack) {
+    const info = track.info;
+    const live = info.isStream || !info.length;
+    const elapsed = Math.min(info.length || 0, Math.max(0, player.position || 0));
+    const step = live ? 0 : Math.round(18 * elapsed / info.length);
+    const progress = live ? 'LIVE' : clock(elapsed) + '  ' + '━'.repeat(step) + '●' + '─'.repeat(18-step) + '  ' + clock(info.length);
+    const queue = player.queue || [];
+    const total = live || queue.some(t => t.info?.isStream) ? 'Live' :
+        duration(queue.reduce((ms,t) => ms + (t.info?.length || 0), info.length));
+    const requester = info.requester || track.requester;
+    const source = info.sourceName === 'ncs' ? ' • [NCS](' + info.labelPage + ')' : '';
+    return cardWithArt(track, player.isPaused ? 'Paused' : 'Now Playing')
+        .addTextDisplayComponents(text(`-# Duration: \`${live ? 'Live' : duration(info.length)}\` • Requested by: ${by(requester?.username)}${source}`))
+        .addSeparatorComponents(new SeparatorBuilder())
+        .addTextDisplayComponents(
+            text(`-# Volume: \`${player.volume ?? 100}%\` • Queue: \`${queue.length} ${queue.length === 1 ? 'song' : 'songs'}\` • Autoplay: \`${player.autoplayEnabled ? 'On' : 'Off'}\`\n-# Total duration: \`${total}\`\n${progress}`));
+}
+module.exports = { playerView, trackAdded, playlistAdded, title, clean, accent, text, clock };

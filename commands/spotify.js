@@ -88,11 +88,11 @@ async function handleLogin(interaction) {
 
         const { SectionBuilder, ThumbnailBuilder } = require('discord.js');
 
-        const messageText = `### ${emojis.spotify} Spotify Connected\n\n` +
+        const messageText = `### Spotify Connected\n\n` +
             `**${emojis.success} Successfully connected your spotify account ` +
             `[${spotifyData.display_name || spotifyUserId}](${spotifyData.external_urls?.spotify}) ` +
             `with (${spotifyData.followers?.total || 0} Followers)**\n\n` +
-            `**I can see your playlists** 🎧`;
+            `**I can see your playlists**`;
 
         const section = new SectionBuilder()
             .addTextDisplayComponents(new TextDisplayBuilder().setContent(messageText));
@@ -252,7 +252,7 @@ async function handlePlaylists(interaction) {
             const section = new SectionBuilder()
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(
-                        `## ${emojis.spotify} ${spotifyData.display_name || interaction.user.username}'s Public Spotify Playlists!`
+                        `## ${spotifyData.display_name || interaction.user.username}'s Public Spotify Playlists!`
                     )
                 );
 
@@ -493,7 +493,7 @@ async function handlePlaylists(interaction) {
                         const container = new ContainerBuilder()
                             .addTextDisplayComponents(
                                 new TextDisplayBuilder().setContent(
-                                    `### Track Added ${emojis.spotify}\n\n` +
+                                    `### Track Added\n\n` +
                                     `**[${cleanTitle}](${trackUrl})** by \`${cleanArtist}\` added to queue.`
                                 )
                             )
@@ -660,7 +660,7 @@ async function handlePlaylists(interaction) {
                     return `${minutes}:${seconds.toString().padStart(2, '0')}`;
                 };
 
-                let successMessage = `### Playlist Added ${emojis.spotify}\n\n` +
+                let successMessage = `### Playlist Added\n\n` +
                     `**[${playlistName}](${playlistUrl})** with \`${addedCount}\` tracks added to queue.`;
 
                 const container = new ContainerBuilder()
@@ -760,7 +760,7 @@ async function showPlaylistTracks(interaction, playlist, tracks, token, trackPag
     const section = new SectionBuilder()
         .addTextDisplayComponents(
             new TextDisplayBuilder().setContent(
-                `${emojis.spotify} **Selected Playlist**\n\n` +
+                `**Selected Playlist**\n\n` +
                 `**[${playlistName}](${playlistUrl})**\n` +
                 `Total Duration: \`${formatDuration(totalDuration)}\`\n` +
                 `Tracks: \`${tracks.length}\``

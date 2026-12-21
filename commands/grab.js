@@ -42,7 +42,7 @@ module.exports = {
         const dmSection = new SectionBuilder()
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
-                    `### ${emojis.music} Song Saved from ${interaction.guild.name}\n\n` +
+                    `### Song Saved from ${interaction.guild.name}\n\n` +
                     `${sourceEmoji} **[${track.info.title}](${track.info.uri})**\n` +
                     `By: **${track.info.author}**\n\n` +
                     `-# Duration: \`${duration}\``

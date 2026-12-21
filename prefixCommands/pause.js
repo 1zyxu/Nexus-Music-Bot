@@ -28,7 +28,7 @@ module.exports = {
 
         if (player.isPaused) {
             const container = new ContainerBuilder()
-                .addTextDisplayComponents(new TextDisplayBuilder().setContent(`${emojis.pause} The music is already paused.`));
+                .addTextDisplayComponents(new TextDisplayBuilder().setContent(`The music is already paused.`));
             return message.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
         }
 
@@ -110,7 +110,7 @@ module.exports = {
             } catch (e) {}
         }
 
-        const state = `✅ [${cleanTitle}](${track.info.uri}) \`paused\` by ${message.author} at \`${position}\``;
+        const state = `✓ [${cleanTitle}](${track.info.uri}) \`paused\` by ${message.author} at \`${position}\``;
         const container = new ContainerBuilder()
             .addTextDisplayComponents(new TextDisplayBuilder().setContent(state));
 

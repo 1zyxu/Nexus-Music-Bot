@@ -75,7 +75,7 @@ module.exports = {
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
-                    `### Skipped Forward ${emojis.fastForward}\n\n` +
+                    `### Skipped Forward\n\n` +
                     `Jumped forward **${seconds}s** in the track.`
                 )
             )

@@ -36,7 +36,7 @@ module.exports = {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(
-                        `${emojis.loop} Current loop mode: **${currentMode}**\n\n` +
+                        `Current loop mode: **${currentMode}**\n\n` +
                         `Usage: \`@${client.user.username} loop <off|track|queue>\``
                     )
                 );
@@ -45,15 +45,15 @@ module.exports = {
 
         if (mode === 'off' || mode === 'none') {
             player.setLoop('NONE');
-            loopText = `${emojis.loopOff} Loop mode disabled.`;
+            loopText = `Loop mode disabled.`;
             newLoopMode = 0;
         } else if (mode === 'track') {
             player.setLoop('TRACK');
-            loopText = `${emojis.loopTrack} Loop track enabled.`;
+            loopText = `Loop track enabled.`;
             newLoopMode = 1;
         } else if (mode === 'queue') {
             player.setLoop('QUEUE');
-            loopText = `${emojis.loopQueue} Queue repeat enabled.`;
+            loopText = `Queue repeat enabled.`;
             newLoopMode = 1;
         }
 

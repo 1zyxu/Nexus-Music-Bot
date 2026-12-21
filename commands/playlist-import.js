@@ -148,7 +148,7 @@ async function _importFromSpotify(interaction, url) {
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
-                    `## ${emojis.music} Playlist Already Exists\nYou already have a playlist named **${spotifyPlaylistName}**. What would you like to do?`
+                    `## Playlist Already Exists\nYou already have a playlist named **${spotifyPlaylistName}**. What would you like to do?`
                 )
             )
             .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true));

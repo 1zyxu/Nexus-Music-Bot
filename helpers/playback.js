@@ -20,7 +20,9 @@ async function restore(player, snapshot) {
         if (!item?.uri) continue;
         try {
             const result = await player.poru.resolve({query:item.uri, requester:item.requester});
-            const track = result?.tracks?.[0];
+            let track = result?.tracks?.[0];
+            if (track && process.env.NEXUS_AUDIO_KEY)
+                track = await require('./labelAudio').labelAudio(track, player.node);
             if (!track) continue;
             player.queue.add(track);
             if (item === snapshot.currentTrack) resume = true;

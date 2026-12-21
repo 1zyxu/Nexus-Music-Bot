@@ -7,69 +7,11 @@ const { setupMusicEvents } = require('./music/events');
 const { initBadwordsWatcher } = require('./helpers/badwordsWatcher');
 const config = require('./config');
 
-// ── Sync emojis.json from config.yml on every startup ────────────
-// config.yml is the single source of truth for emojis.
-// emojis.json is auto-generated so all require('../emojis.json') calls stay working.
-if (config.EMOJIS && Object.keys(config.EMOJIS).length > 0) {
-    try {
-        const emojisPath = path.join(__dirname, 'emojis.json');
-        const existing = JSON.parse(fs.readFileSync(emojisPath, 'utf8'));
-
-        // Map config.yml emoji keys to the flat emojis.json shape
-        const e = config.EMOJIS;
-        const merged = {
-            ...existing,
-            // Core UI
-            success:        e.success        || existing.success,
-            error:          e.error          || existing.error,
-            music:          e.music          || existing.music,
-            musicNote:      e.music          || existing.musicNote,
-            musicNotes:     e.music          || existing.musicNotes,
-            automod:        e.automod        || existing.automod,
-            stats:          e.stats          || existing.stats,
-            target:         e.target         || existing.target,
-            green:          e.green          || existing.green,
-            red:            e.red            || existing.red,
-            checkMark:      e.success        || existing.checkMark,
-            crossMark:      e.error          || existing.crossMark,
-            checkmark:      e.success        || existing.checkmark,
-            // Animated
-            search:         e.search         || existing.search,
-            searchAnimated: e.search         || existing.searchAnimated,
-            wave:           e.wave           || existing.wave,
-            crown:          e.crown          || existing.crown,
-            favorites:      e.like           || existing.favorites,
-            likeAnimated:   e.like           || existing.likeAnimated,
-            home:           e.home           || existing.home,
-            information:    e.home           || existing.information,
-            // Platforms
-            spotify:        e.spotify        || existing.spotify,
-            youtube:        e.youtube        || existing.youtube,
-            apple:          e.apple          || existing.apple,
-            soundcloud:     e.soundcloud     || existing.soundcloud,
-            // Queue / player
-            queueManagement: e.queue_icon    || existing.queueManagement,
-            playlists:       e.playlist_icon || existing.playlists,
-            liveIndicator:   e.live_indicator|| existing.liveIndicator,
-            progress:        e.progress_bar  || existing.progress,
-            progressBar:     e.progress_bar  || existing.progressBar,
-            dots:            e.dots          || existing.dots,
-            // Misc
-            lightbulb:      e.lightbulb      || existing.lightbulb,
-            bulb:           e.lightbulb      || existing.bulb,
-            connected:      e.connected      || existing.connected,
-            filters:        e.filters        || existing.filters,
-            connection:     e.connection     || existing.connection,
-        };
-
-        fs.writeFileSync(emojisPath, JSON.stringify(merged, null, 2));
-    } catch (err) {
-        // Non-fatal — emojis.json will keep its existing values
-        console.warn('\x1b[33m[Config]\x1b[0m Could not sync emojis.json from config.yml:', err.message);
-    }
+// Update the shared object in memory so early imports see overrides as well.
+const icons = require('./emojis.json');
+for (const [key, value] of Object.entries(config.EMOJIS || {})) {
+    if (Object.hasOwn(icons, key) && typeof value === 'string') icons[key] = value;
 }
-
-
 
 const colors = {
     CYAN:        '\x1b[96m',
@@ -374,13 +316,11 @@ client.poru.on('playerError', (player, error) => {
 });
 
 
-client.poru.on('playerCreate', (player) => {
-
-});
-
-client.poru.on('playerDestroy', (player) => {
-
-});
+if (process.env.NEXUS_AUDIO_KEY) {
+    const { cleanCache } = require('./helpers/labelAudio');
+    cleanCache().catch(console.warn);
+    setInterval(() => cleanCache().catch(console.warn), 3600000).unref();
+}
 
 client.once('clientReady', async () => {
     printSuccess(`Logged in as ${colors.PINK}${client.user.tag}${colors.RESET}`);
@@ -614,7 +554,7 @@ client.on('interactionCreate', async (interaction) => {
             const webhookSection = new SectionBuilder()
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(
-                        `## <:staff:1441410969262751754> Bug Report!\n\n` +
+                        `## Bug Report\n\n` +
                         `**User:** \`${interaction.user.username}\`\n` +
                         `**Title:** ${title}\n` +
                         `**Description:** ${description}\n` +
@@ -637,7 +577,7 @@ client.on('interactionCreate', async (interaction) => {
                 );
 
             await webhook.send({
-                content: `## <:staff:1441410969262751754> Bug Report!\n\n**User:** \`${interaction.user.username}\`\n**Title:** ${title}\n**Description:** ${description}\n**Expected Behavior:** ${expected}\n\n-# **Report ID:** \`${reportId}\` **Time:** \`${formattedDate}\` - \`${formattedTime}\``,
+                content: `## Bug Report\n\n**User:** \`${interaction.user.username}\`\n**Title:** ${title}\n**Description:** ${description}\n**Expected Behavior:** ${expected}\n\n-# **Report ID:** \`${reportId}\` **Time:** \`${formattedDate}\` - \`${formattedTime}\``,
                 username: 'Nexus Bug Reports',
                 avatarURL: client.user.displayAvatarURL()
             });

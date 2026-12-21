@@ -109,7 +109,7 @@ function setupButtonHandlers(collector, player, client) {
                     const track = player.currentTrack;
                     const action = wasPaused ? 'resumed' : 'paused';
                     const position = formatDuration(player.position || 0);
-                    const state = `✅ [${track.info.title}](${track.info.uri}) \`${action}\` by ${interaction.user} at \`${position}\``;
+                    const state = `✓ [${track.info.title}](${track.info.uri}) \`${action}\` by ${interaction.user} at \`${position}\``;
 
                     // Aggressive mode - defer and update without waiting
                     interaction.deferUpdate().catch(() => {});
@@ -160,7 +160,7 @@ function setupButtonHandlers(collector, player, client) {
                     }
 
                     const track = player.currentTrack;
-                    const state = `✅ [${track.info.title}](${track.info.uri}) \`skipped\` by ${interaction.user}`;
+                    const state = `✓ [${track.info.title}](${track.info.uri}) \`skipped\` by ${interaction.user}`;
                     player.skip();
                     const container = new ContainerBuilder()
                         .addTextDisplayComponents(new TextDisplayBuilder().setContent(state));
@@ -172,7 +172,7 @@ function setupButtonHandlers(collector, player, client) {
                 }
                 case 'music_stop': {
                     const track = player.currentTrack;
-                    const state = `✅ [${track.info.title}](${track.info.uri}) Playback \`stopped\` by ${interaction.user}`;
+                    const state = `✓ [${track.info.title}](${track.info.uri}) Playback \`stopped\` by ${interaction.user}`;
 
                     // Aggressive mode - defer and update without waiting
                     interaction.deferUpdate().catch(() => {});
@@ -202,11 +202,11 @@ function setupButtonHandlers(collector, player, client) {
                     let newLoopMode;
                     if (player.loop === 'NONE' || !player.loop) {
                         player.setLoop('TRACK');
-                        msg = `✅ [${track.info.title}](${track.info.uri}) Loop mode \`ON\` by ${interaction.user}`;
+                        msg = `✓ [${track.info.title}](${track.info.uri}) Loop mode \`ON\` by ${interaction.user}`;
                         newLoopMode = 1;
                     } else {
                         player.setLoop('NONE');
-                        msg = `✅ [${track.info.title}](${track.info.uri}) Loop mode \`OFF\` by ${interaction.user}`;
+                        msg = `✓ [${track.info.title}](${track.info.uri}) Loop mode \`OFF\` by ${interaction.user}`;
                         newLoopMode = 0;
                     }
 
@@ -259,7 +259,7 @@ function setupButtonHandlers(collector, player, client) {
 
                     const track = player.currentTrack;
                     player.queue.shuffle();
-                    const state = `✅ [${track.info.title}](${track.info.uri}) Queue \`shuffled\` by ${interaction.user}`;
+                    const state = `✓ [${track.info.title}](${track.info.uri}) Queue \`shuffled\` by ${interaction.user}`;
 
                     // Clean message management - delete previous shuffle message
                     if (player._lastShuffleMessage) {

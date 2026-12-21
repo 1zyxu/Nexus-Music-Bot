@@ -32,7 +32,7 @@ module.exports = {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(
-                        `${emojis.volume} Current volume: **${player.volume}%**\n\n` +
+                        `Current volume: **${player.volume}%**\n\n` +
                         `Usage: \`@${client.user.username} vol <0-100>\``
                     )
                 );
@@ -48,7 +48,7 @@ module.exports = {
         await player.setVolume(volume);
 
         const container = new ContainerBuilder()
-            .addTextDisplayComponents(new TextDisplayBuilder().setContent(`${emojis.volume} Volume set to **${volume}%**.`));
+            .addTextDisplayComponents(new TextDisplayBuilder().setContent(`Volume set to **${volume}%**.`));
         return message.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
     },
 };

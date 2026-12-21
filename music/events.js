@@ -196,12 +196,12 @@ function setupMusicEvents(client) {
         }
 
         function getControlButtonRow(isPaused, loopMode, disabled = false, queueEmpty = false) {
-            const loopLabel = loopMode === 1 ? 'Loop on' : 'Loop';
+            const loopLabel = loopMode === 1 ? 'Loop ON' : 'Loop OFF';
             return new ActionRowBuilder().addComponents(
                 new ButtonBuilder()
                     .setCustomId('music_pause_resume')
                     .setLabel(isPaused ? 'Resume' : 'Pause')
-                    .setStyle(ButtonStyle.Primary)
+                    .setStyle(ButtonStyle.Secondary)
                     .setDisabled(disabled),
                 new ButtonBuilder()
                     .setCustomId('music_skip')
@@ -248,7 +248,7 @@ function setupMusicEvents(client) {
             const refresh = async () => {
                 if (busy || player.nowPlayingMessage !== message || !player.currentTrack || !message.editable) return;
                 const state = JSON.stringify([player.isPaused, player.loop, player.queue.length,
-                    player.queue[0]?.info?.title, player.volume, player.autoplayEnabled, Math.floor(player.position / 20000)]);
+                    player.queue[0]?.info?.title, player.volume, player.autoplayEnabled, Math.floor(player.position / 10000)]);
                 if (state === previous) return;
                 busy = true;
                 try {
@@ -315,7 +315,7 @@ function setupMusicEvents(client) {
                             const track = player.currentTrack;
                             const action = wasPaused ? 'resumed' : 'paused';
                             const position = formatDur(player.position || 0);
-                            const state = `✅ [${track.info.title}](${track.info.uri}) \`${action}\` by ${interaction.user} at \`${position}\``;
+                            const state = `✓ [${track.info.title}](${track.info.uri}) \`${action}\` by ${interaction.user} at \`${position}\``;
 
                             // Defer the reply first
                             await interaction.deferUpdate();
@@ -364,7 +364,7 @@ function setupMusicEvents(client) {
                                 });
                             }
                             const track = player.currentTrack;
-                            const state = `✅ [${track.info.title}](${track.info.uri}) \`skipped\` by ${interaction.user}`;
+                            const state = `✓ [${track.info.title}](${track.info.uri}) \`skipped\` by ${interaction.user}`;
                             player.skip();
                             const container = new ContainerBuilder()
                                 .addTextDisplayComponents(new TextDisplayBuilder().setContent(state));
@@ -376,7 +376,7 @@ function setupMusicEvents(client) {
                         }
                         case 'music_stop': {
                             const track = player.currentTrack;
-                            const state = `✅ [${track.info.title}](${track.info.uri}) Playback \`stopped\` by ${interaction.user}`;
+                            const state = `✓ [${track.info.title}](${track.info.uri}) Playback \`stopped\` by ${interaction.user}`;
 
                             // Defer the reply first
                             await interaction.deferUpdate();
@@ -412,11 +412,11 @@ function setupMusicEvents(client) {
                             let newLoopMode;
                             if (player.loop === 'NONE' || !player.loop) {
                                 player.setLoop('TRACK');
-                                msg = `✅ [${track.info.title}](${track.info.uri}) Loop mode \`ON\` by ${interaction.user}`;
+                                msg = `✓ [${track.info.title}](${track.info.uri}) Loop mode \`ON\` by ${interaction.user}`;
                                 newLoopMode = 1;
                             } else {
                                 player.setLoop('NONE');
-                                msg = `✅ [${track.info.title}](${track.info.uri}) Loop mode \`OFF\` by ${interaction.user}`;
+                                msg = `✓ [${track.info.title}](${track.info.uri}) Loop mode \`OFF\` by ${interaction.user}`;
                                 newLoopMode = 0;
                             }
 
@@ -464,7 +464,7 @@ function setupMusicEvents(client) {
                             }
                             const track = player.currentTrack;
                             player.queue.shuffle();
-                            const state = `✅ [${track.info.title}](${track.info.uri}) Shuffle mode \`ON\` by ${interaction.user}`;
+                            const state = `✓ [${track.info.title}](${track.info.uri}) Shuffle mode \`ON\` by ${interaction.user}`;
                             const container = new ContainerBuilder()
                                 .addTextDisplayComponents(new TextDisplayBuilder().setContent(state));
                             await interaction.reply({
@@ -532,7 +532,7 @@ function setupMusicEvents(client) {
                         .setDisabled(queueEmpty),
                     new ButtonBuilder()
                         .setCustomId('music_loop')
-                        .setLabel(loopMode === 1 ? 'Loop on' : 'Loop')
+                        .setLabel(loopMode === 1 ? 'Loop ON' : 'Loop OFF')
                         .setStyle(ButtonStyle.Secondary)
                         .setDisabled(false),
                     new ButtonBuilder()
@@ -667,15 +667,7 @@ function setupMusicEvents(client) {
             if (channel) {
                 const container = new ContainerBuilder()
                     .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`## Queue Completed!`)
-                    )
-                    .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`All songs have been played. Ready for more?\n\nUse \`/play\` or \`/autoplay\` to continue automatically.`)
-                    )
-                    .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))
-                    .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`-# ⚠️ Use /play to start another track.`)
+                        new TextDisplayBuilder().setContent('**Queue finished**\nUse `/play` to add another song.')
                     );
                 await channel.send({
                     components: [container],
@@ -721,7 +713,7 @@ function setupMusicEvents(client) {
             if (!resolve || !resolve.tracks || resolve.tracks.length === 0) {
                 const container = new ContainerBuilder()
                     .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`${emojis.autoplay} Autoplay couldn't find related tracks. Use \`/play\` to add more songs!`)
+                        new TextDisplayBuilder().setContent(`Autoplay couldn't find related tracks. Use \`/play\` to add more songs!`)
                     );
                 await channel.send({
                     components: [container],
@@ -769,7 +761,7 @@ function setupMusicEvents(client) {
             if (addedTracks.length === 0) {
                 const container = new ContainerBuilder()
                     .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`${emojis.autoplay} Autoplay found only duplicates. Use \`/play\` to add more songs!`)
+                        new TextDisplayBuilder().setContent(`Autoplay found only duplicates. Use \`/play\` to add more songs!`)
                     );
                 await channel.send({
                     components: [container],
@@ -790,7 +782,7 @@ function setupMusicEvents(client) {
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(
-                        `${emojis.autoplay} **Autoplay Active**\n\n` +
+                        `**Autoplay Active**\n\n` +
                         `Added ${addedTracks.length} similar track${addedTracks.length > 1 ? 's' : ''} to queue\n` +
                         `Based on: **${trackTitle}**`
                     )

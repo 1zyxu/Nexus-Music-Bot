@@ -75,7 +75,7 @@ module.exports = {
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
-                    `### Seeked to Position ${emojis.fastForward}\n\n` +
+                    `### Seeked to Position\n\n` +
                     `Jumped to **${formatDuration(timeInMs)}** in the track.`
                 )
             )

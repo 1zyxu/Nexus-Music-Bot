@@ -43,7 +43,7 @@ module.exports = {
                 const container = new ContainerBuilder()
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(
-                            `${emojis.info} I'm already connected to ${voiceChannel}!`
+                            `I'm already connected to ${voiceChannel}!`
                         )
                     );
                 return interaction.reply({

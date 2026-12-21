@@ -1,6 +1,5 @@
 const { ContainerBuilder, TextDisplayBuilder, SectionBuilder, ThumbnailBuilder, SeparatorBuilder, SeparatorSpacingSize, ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags } = require('discord.js');
-const { formatDuration } = require('../helpers/musicHelpers');
-const { formatTrackAddedMessage, formatPlaylistAddedMessage } = require('../helpers/nowPlayingFormatter');
+const { trackAdded, playlistAdded } = require('../helpers/playerView');
 const config = require('../config');
 const emojis = require('../emojis.json');
 
@@ -87,21 +86,7 @@ module.exports = {
 
             if (!player.isPlaying && !player.isPaused && player.isConnected) await player.play();
 
-            const addedTracks = res.tracks.slice(0, addedCount);
-            const totalDuration = addedTracks.reduce((acc, track) => acc + (track.info.length || 0), 0);
-            const formattedDuration = formatDuration(totalDuration);
-
-            const msg = formatPlaylistAddedMessage(
-                addedCount,
-                res.playlistInfo?.name || 'Spotify Playlist',
-                query,
-                message.author.username,
-                formattedDuration,
-                'spotify'
-            );
-
-            const container = new ContainerBuilder()
-                .addTextDisplayComponents(new TextDisplayBuilder().setContent(msg));
+            const container = playlistAdded(addedCount, res.playlistInfo?.name || 'Spotify Playlist');
 
             return message.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
         }
@@ -115,6 +100,8 @@ module.exports = {
             }
             res.tracks = filteredTracks;
         }
+
+        res = await require('../helpers/labelAudio').preferLabel(res, query, message.author, client.poru);
 
         if (res.loadType === 'error') {
             const container = new ContainerBuilder()
@@ -166,25 +153,7 @@ module.exports = {
 
             if (!player.isPlaying && !player.isPaused && player.isConnected) await player.play();
 
-            const addedTracks = res.tracks.slice(0, addedCount);
-            const totalDuration = addedTracks.reduce((acc, track) => acc + (track.info.length || 0), 0);
-            const formattedDuration = formatDuration(totalDuration);
-
-            let source = 'youtube';
-            if (query.includes('spotify')) source = 'spotify';
-            else if (query.includes('soundcloud')) source = 'soundcloud';
-
-            const msg = formatPlaylistAddedMessage(
-                addedCount,
-                res.playlistInfo?.name || 'Playlist',
-                query,
-                message.author.username,
-                formattedDuration,
-                source
-            );
-
-            const container = new ContainerBuilder()
-                .addTextDisplayComponents(new TextDisplayBuilder().setContent(msg));
+            const container = playlistAdded(addedCount, res.playlistInfo?.name || 'Playlist');
 
             return message.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
         } else {
@@ -202,33 +171,7 @@ module.exports = {
 
             if (!player.isPlaying && !player.isPaused && player.isConnected) await player.play();
 
-            const position = player.queue.length;
-
-            const msg = formatTrackAddedMessage(
-                track,
-                position,
-                message.author.username
-            );
-
-            const container = new ContainerBuilder().setAccentColor(0x8376ff);
-
-            const section = new SectionBuilder()
-                .addTextDisplayComponents(new TextDisplayBuilder().setContent(msg));
-
-            const artworkUrl = track.info.artworkUrl || track.info.image;
-            if (artworkUrl) {
-                try {
-                    section.setThumbnailAccessory(
-                        new ThumbnailBuilder()
-                            .setDescription(track.info.title || 'Track')
-                            .setURL(artworkUrl)
-                    );
-                } catch (e) {
-                    console.error('Failed to add thumbnail:', e);
-                }
-            }
-
-            container.addSectionComponents(section);
+            const container = trackAdded(track, player.queue.length, message.author.username);
 
             return message.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
         }

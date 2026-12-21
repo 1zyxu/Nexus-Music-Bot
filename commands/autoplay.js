@@ -54,7 +54,7 @@ module.exports = {
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
-                    `### Autoplay ${status === 'enabled' ? 'Enabled' : 'Disabled'} ${emojis.autoplay}\n\n` +
+                    `### Autoplay ${status === 'enabled' ? 'Enabled' : 'Disabled'}\n\n` +
                     `Autoplay has been ${status}.`
                 )
             )

@@ -1,7 +1,6 @@
 ﻿const { SlashCommandBuilder, ContainerBuilder, TextDisplayBuilder, SectionBuilder, ThumbnailBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, SeparatorBuilder, SeparatorSpacingSize, MessageFlags, ComponentType } = require('discord.js');
-const { formatDuration } = require('../helpers/musicHelpers');
 const { hexToDecimal } = require('../helpers/colorHelper');
-const { formatTrackAddedMessage, formatPlaylistAddedMessage } = require('../helpers/nowPlayingFormatter');
+const { trackAdded, playlistAdded } = require('../helpers/playerView');
 const { SpotifyResolver } = require('../helpers/spotifyResolver');
 const config = require('../config');
 const emojis = require('../emojis.json');
@@ -228,22 +227,7 @@ module.exports = {
 
             if (!player.isPlaying && !player.isPaused && player.isConnected) await player.play();
 
-            // Calculate total duration of ADDED tracks only
-            const addedTracks = res.tracks.slice(0, addedCount);
-            const totalDuration = addedTracks.reduce((acc, track) => acc + (track.info.length || 0), 0);
-            const formattedDuration = formatDuration(totalDuration);
-
-            const message = formatPlaylistAddedMessage(
-                addedCount,  // Use actual added count, not total tracks
-                res.playlistInfo?.name || 'Spotify Playlist',
-                query,
-                interaction.user.username,
-                formattedDuration,
-                'spotify'
-            );
-
-            const container = new ContainerBuilder()
-                .addTextDisplayComponents(new TextDisplayBuilder().setContent(message));
+            const container = playlistAdded(addedCount, res.playlistInfo?.name || 'Spotify Playlist');
 
             return interaction.editReply({
                 components: [container],
@@ -265,6 +249,8 @@ module.exports = {
             }
             res.tracks = filteredTracks;
         }
+
+        res = await require('../helpers/labelAudio').preferLabel(res, query, interaction.user, client.poru);
 
         if (res.loadType === 'error') {
             const container = new ContainerBuilder()
@@ -351,27 +337,7 @@ module.exports = {
 
             if (!player.isPlaying && !player.isPaused && player.isConnected) await player.play();
 
-            // Calculate total duration of ADDED tracks only
-            const addedTracks = res.tracks.slice(0, addedCount);
-            const totalDuration = addedTracks.reduce((acc, track) => acc + (track.info.length || 0), 0);
-            const formattedDuration = formatDuration(totalDuration);
-
-            // Determine source
-            let source = 'youtube';
-            if (query.includes('spotify')) source = 'spotify';
-            else if (query.includes('soundcloud')) source = 'soundcloud';
-
-            const message = formatPlaylistAddedMessage(
-                addedCount,  // Use actual added count, not total tracks
-                res.playlistInfo?.name || 'Playlist',
-                query,
-                interaction.user.username,
-                formattedDuration,
-                source
-            );
-
-            const container = new ContainerBuilder()
-                .addTextDisplayComponents(new TextDisplayBuilder().setContent(message));
+            const container = playlistAdded(addedCount, res.playlistInfo?.name || 'Playlist');
 
             return interaction.editReply({
                 components: [container],
@@ -424,41 +390,7 @@ module.exports = {
             // Save queue data using unified system
             saveQueue(guild.id, player);
 
-            // Get position in queue (current queue length before adding)
-            const position = player.queue.length;
-
-            const message = formatTrackAddedMessage(
-                track,
-                position,
-                interaction.user.username
-            );
-
-            const container = new ContainerBuilder().setAccentColor(0x8376ff);
-
-            // Add thumbnail accessory on the right side if available
-            const artworkUrl = track?.info?.artworkUrl || track?.info?.image;
-            const trackTitle = track?.info?.title || 'Track';
-
-            if (artworkUrl) {
-                try {
-                    // Create section with text and thumbnail
-                    const section = new SectionBuilder()
-                        .addTextDisplayComponents(new TextDisplayBuilder().setContent(message))
-                        .setThumbnailAccessory(
-                            new ThumbnailBuilder()
-                                .setDescription(trackTitle)
-                                .setURL(artworkUrl)
-                        );
-                    container.addSectionComponents(section);
-                } catch (e) {
-                    // If thumbnail fails, use text only
-                    console.error('Failed to add section with thumbnail:', e);
-                    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(message));
-                }
-            } else {
-                // No artwork, just add text
-                container.addTextDisplayComponents(new TextDisplayBuilder().setContent(message));
-            }
+            const container = trackAdded(track, player.queue.length, interaction.user.username);
 
             return interaction.editReply({
                 components: [container],

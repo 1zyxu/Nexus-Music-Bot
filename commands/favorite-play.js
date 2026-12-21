@@ -219,7 +219,7 @@ module.exports = {
                     const section = new SectionBuilder()
                         .addTextDisplayComponents(
                             new TextDisplayBuilder().setContent(
-                                `### Track Added 💜\n\n` +
+                                `### Track Added\n\n` +
                                 `**${cleanTitle}** by \`${cleanAuthor}\` added to queue.\n\n` +
                                 `-# Position \`#${queuePosition}\` • Duration: \`${formatDuration(track.info.length)}\` • By: \`${interaction.user.username}\``
                             )
@@ -329,7 +329,7 @@ module.exports = {
         const section = new SectionBuilder()
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
-                    `### Playlist Added 💜\n\n` +
+                    `### Playlist Added\n\n` +
                     `**Favorites** with \`${added}\` tracks added to queue.\n\n` +
                     `-# Total Duration: \`${formatDuration(totalDuration)}\` • By: \`${interaction.user.username}\``
                 )

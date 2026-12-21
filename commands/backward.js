@@ -68,7 +68,7 @@ module.exports = {
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
-                    `### Skipped Backward ${emojis.back}\n\n` +
+                    `### Skipped Backward\n\n` +
                     `Jumped back **${seconds}s** in the track.`
                 )
             )

@@ -23,7 +23,7 @@ module.exports = {
                     const container = new ContainerBuilder()
                         .addTextDisplayComponents(
                             new TextDisplayBuilder().setContent(
-                                `${emojis.info} I was moved to <#${newState.channelId}>. Music will continue playing.`
+                                `I was moved to <#${newState.channelId}>. Music will continue playing.`
                             )
                         );
                     await channel.send({
@@ -47,7 +47,7 @@ module.exports = {
                     const container = new ContainerBuilder()
                         .addTextDisplayComponents(
                             new TextDisplayBuilder().setContent(
-                                `${emojis.stop} I was disconnected from the voice channel. Clearing the queue.`
+                                `I was disconnected from the voice channel. Clearing the queue.`
                             )
                         );
                     await channel.send({

@@ -97,7 +97,7 @@ module.exports = {
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
-                    `### Queue Shuffled ${emojis.shuffle}\n\n` +
+                    `### Queue Shuffled\n\n` +
                     `Queue has been shuffled randomly.`
                 )
             )

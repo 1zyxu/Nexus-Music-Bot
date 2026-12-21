@@ -101,14 +101,14 @@ async function showMainMenu(interaction) {
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
-                    `## ${emojis.automod} AutoMod Control Panel\n\n` +
+                    `## AutoMod Control Panel\n\n` +
                     `-# Professional Server Protection & Moderation`
                 )
             )
             .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
-                    `**${emojis.chart} Server Statistics**\n\n` +
+                    `**Server Statistics**\n\n` +
                     `**Server:** ${interaction.guild.name}\n` +
                     `**Total Members:** ${interaction.guild.memberCount.toLocaleString()}\n` +
                     `**Rule Capacity:** ${rules.size}/${maxRules} ${statusBar}${warningText}`
@@ -117,16 +117,16 @@ async function showMainMenu(interaction) {
             .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
-                    `**${emojis.shield} Protection Status**\n\n` +
+                    `**Protection Status**\n\n` +
                     `${emojis.green} **Active Rules:** ${enabledRules}\n` +
                     `${emojis.red} **Inactive Rules:** ${disabledRules}\n` +
-                    `${emojis.automod} **Protection Level:** ${enabledRules === 0 ? 'None' : enabledRules <= 2 ? 'Basic' : enabledRules <= 5 ? 'Moderate' : 'Advanced'}`
+                    `**Protection Level:** ${enabledRules === 0 ? 'None' : enabledRules <= 2 ? 'Basic' : enabledRules <= 5 ? 'Moderate' : 'Advanced'}`
                 )
             )
             .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
-                    `**${emojis.target} Quick Actions**\n\n` +
+                    `**Quick Actions**\n\n` +
                     `Select an option below to configure your server's AutoMod system\n\n` +
                     `-# All changes are applied instantly and logged`
                 )
@@ -225,7 +225,7 @@ async function showRulesList(interaction) {
 
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(`## ${emojis.automod} Active Rules`)
+                new TextDisplayBuilder().setContent(`## Active Rules`)
             )
             .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))
             .addTextDisplayComponents(
@@ -297,7 +297,7 @@ async function promptKeyword(interaction) {
     try {
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(`## ${emojis.automod} Block Keywords`)
+                new TextDisplayBuilder().setContent(`## Block Keywords`)
             )
             .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))
             .addTextDisplayComponents(
@@ -413,7 +413,7 @@ async function showKeywordConfirmation(interaction, keywords) {
 
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(`## ${emojis.automod} Confirm Keywords`)
+                new TextDisplayBuilder().setContent(`## Confirm Keywords`)
             )
             .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))
             .addTextDisplayComponents(
@@ -517,7 +517,7 @@ async function importBadwords(interaction) {
 
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(`## ${emojis.automod} Import Official Badwords`)
+                new TextDisplayBuilder().setContent(`## Import Official Badwords`)
             )
             .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))
             .addTextDisplayComponents(
@@ -594,7 +594,7 @@ async function showLinksMenu(interaction) {
     try {
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(`## ${emojis.automod} Block Links`)
+                new TextDisplayBuilder().setContent(`## Block Links`)
             )
             .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))
             .addTextDisplayComponents(
@@ -695,7 +695,7 @@ async function createLinkRule(interaction, type) {
 
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(`## ${emojis.automod} Links Blocked`)
+                new TextDisplayBuilder().setContent(`## Links Blocked`)
             )
             .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))
             .addTextDisplayComponents(
@@ -871,7 +871,7 @@ async function createKeywordRule(interaction, keywords, customName = null) {
 
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(`## ${emojis.automod} Keywords Blocked`)
+                new TextDisplayBuilder().setContent(`## Keywords Blocked`)
             )
             .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))
             .addTextDisplayComponents(
@@ -947,7 +947,7 @@ async function showManageMenu(interaction) {
 
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(`## ${emojis.automod} Manage Rules`)
+                new TextDisplayBuilder().setContent(`## Manage Rules`)
             )
             .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))
             .addTextDisplayComponents(
@@ -1018,7 +1018,7 @@ async function showRuleDetails(interaction, ruleId) {
 
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(`## ${emojis.automod} Rule Details`)
+                new TextDisplayBuilder().setContent(`## Rule Details`)
             )
             .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))
             .addTextDisplayComponents(
@@ -1082,7 +1082,7 @@ async function toggleRule(interaction, ruleId) {
 
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(`## ${emojis.automod} Rule ${newStatus ? 'Enabled' : 'Disabled'}`)
+                new TextDisplayBuilder().setContent(`## Rule ${newStatus ? 'Enabled' : 'Disabled'}`)
             )
             .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))
             .addTextDisplayComponents(
@@ -1125,7 +1125,7 @@ async function confirmDeleteRule(interaction, ruleId) {
 
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(`## ${emojis.automod} Confirm Delete`)
+                new TextDisplayBuilder().setContent(`## Confirm Delete`)
             )
             .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))
             .addTextDisplayComponents(
@@ -1189,7 +1189,7 @@ async function deleteRule(interaction, ruleId) {
 
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(`## ${emojis.automod} Rule Deleted`)
+                new TextDisplayBuilder().setContent(`## Rule Deleted`)
             )
             .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))
             .addTextDisplayComponents(
@@ -1230,7 +1230,7 @@ async function clearAllRules(interaction) {
 
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(`## ${emojis.automod} Clear All Rules?`)
+                new TextDisplayBuilder().setContent(`## Clear All Rules?`)
             )
             .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))
             .addTextDisplayComponents(
@@ -1303,7 +1303,7 @@ async function confirmClearAll(interaction) {
 
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(`## ${emojis.automod} Rules Cleared`)
+                new TextDisplayBuilder().setContent(`## Rules Cleared`)
             )
             .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))
             .addTextDisplayComponents(
@@ -1339,7 +1339,7 @@ async function showMediaOnlyMenu(interaction) {
     try {
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(`## ${emojis.automod} Media Only Channel`)
+                new TextDisplayBuilder().setContent(`## Media Only Channel`)
             )
             .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))
             .addTextDisplayComponents(
@@ -1493,7 +1493,7 @@ async function createMediaOnlyRule(interaction, channel) {
 
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(`## ${emojis.automod} Media Only Rule Created`)
+                new TextDisplayBuilder().setContent(`## Media Only Rule Created`)
             )
             .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))
             .addTextDisplayComponents(
@@ -1604,7 +1604,7 @@ async function showExemptionsMenu(interaction) {
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
-                    `## ${emojis.automod} Channel Exemptions Manager\n\n` +
+                    `## Channel Exemptions Manager\n\n` +
                     `-# Configure which channels bypass AutoMod rules`
                 )
             )
@@ -1682,7 +1682,7 @@ async function showExemptChannelPrompt(interaction, ruleId) {
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
-                    `## ${emojis.automod} Configure Exemptions\n\n` +
+                    `## Configure Exemptions\n\n` +
                     `-# Rule: ${rule.name}`
                 )
             )
@@ -1775,7 +1775,7 @@ async function addMultipleChannelExemptions(interaction, ruleId, channelIds) {
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
-                    `## ${emojis.automod} Exemptions Added Successfully\n\n` +
+                    `## Exemptions Added Successfully\n\n` +
                     `-# ${newChannels.length} channel${newChannels.length !== 1 ? 's' : ''} added to exemption list`
                 )
             )
@@ -1848,7 +1848,7 @@ async function clearChannelExemptions(interaction, ruleId) {
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
-                    `## ${emojis.automod} Exemptions Cleared\n\n` +
+                    `## Exemptions Cleared\n\n` +
                     `-# All channel exemptions have been removed`
                 )
             )
@@ -1971,7 +1971,7 @@ module.exports.handleAutomodInteraction = async function(interaction) {
                 // Main menu: actually close
                 const container = new ContainerBuilder()
                     .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`${emojis.automod} AutoMod closed`)
+                        new TextDisplayBuilder().setContent(`AutoMod closed`)
                     );
                 await interaction.update({
                     components: [container],

@@ -56,7 +56,7 @@ module.exports = {
         }
 
         const container = new ContainerBuilder()
-            .addTextDisplayComponents(new TextDisplayBuilder().setContent(`${emojis.shuffle} Queue shuffled successfully.`));
+            .addTextDisplayComponents(new TextDisplayBuilder().setContent(`Queue shuffled successfully.`));
 
         const sentMessage = await message.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
         player._lastShuffleMessage = sentMessage;

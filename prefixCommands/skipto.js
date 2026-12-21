@@ -80,7 +80,7 @@ module.exports = {
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
-                    `✅ Skipped to position **${position}**\n\n` +
+                    `✓ Skipped to position **${position}**\n\n` +
                     `Now playing: **[${cleanTitle}](${trackUri})**`
                 )
             );

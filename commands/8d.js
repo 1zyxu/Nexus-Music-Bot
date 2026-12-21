@@ -106,7 +106,7 @@ module.exports = {
 
                 const container = new ContainerBuilder()
                     .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`${emojis.eightD} **8D Audio Enabled**\n\n360° surround sound effect applied. Best with headphones.\n\n-# Volume: ${player.volume}%`)
+                        new TextDisplayBuilder().setContent(`**8D Audio Enabled**\n\n360° surround sound effect applied. Best with headphones.\n\n-# Volume: ${player.volume}%`)
                     );
                 return interaction.editReply({
                     components: [container],

@@ -216,10 +216,10 @@ module.exports = {
         let message = '';
 
         if (addedCount === 1) {
-            message = `### Track Added 💜\n\n` +
+            message = `### Track Added\n\n` +
                 `**[${tracksToAdd[0].info.title}](${tracksToAdd[0].info.uri})** by \`${tracksToAdd[0].info.author || 'Unknown'}\` added to favorites.`;
         } else if (addedCount > 1) {
-            message = `### Playlist Added 💜\n\n` +
+            message = `### Playlist Added\n\n` +
                 `**Your Selection** with \`${addedCount}\` tracks added to favorites.`;
         }
 

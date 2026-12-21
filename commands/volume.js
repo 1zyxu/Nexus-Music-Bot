@@ -74,7 +74,7 @@ module.exports = {
         const { SeparatorBuilder, SeparatorSpacingSize } = require('discord.js');
 
         // Build response with warnings if needed
-        let responseText = `### Volume Adjusted ${emojis.volume}\n\n` +
+        let responseText = `### Volume Adjusted\n\n` +
             `Volume set to \`${validation.volume}%\``;
 
         if (validation.adjusted) {

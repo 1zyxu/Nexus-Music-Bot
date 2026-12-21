@@ -95,7 +95,7 @@ module.exports = {
         const container = new ContainerBuilder()
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
-                    `### Track Moved ${emojis.move}\n\n` +
+                    `### Track Moved\n\n` +
                     `**[${cleanTitle}](${track.info.uri})** moved in queue.`
                 )
             )

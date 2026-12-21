@@ -214,7 +214,7 @@ module.exports = {
             if (!settings.enabled) {
                 const container = new ContainerBuilder()
                     .addTextDisplayComponents(
-                        new TextDisplayBuilder().setContent(`## ${emojis.crown} DJ Mode Configuration\n\n**Status:** ${emojis.crossMark} Disabled\n\nDJ mode is not active. Everyone can use all music commands.\n\n**Want to enable it?**\n- Use \`/dj setup @YourDJRole\` to get started!`)
+                        new TextDisplayBuilder().setContent(`## DJ Mode Configuration\n\n**Status:** ${emojis.crossMark} Disabled\n\nDJ mode is not active. Everyone can use all music commands.\n\n**Want to enable it?**\n- Use \`/dj setup @YourDJRole\` to get started!`)
                     );
 
                 return interaction.reply({
@@ -232,7 +232,7 @@ module.exports = {
 
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(`## ${emojis.crown} DJ Mode Configuration`)
+                    new TextDisplayBuilder().setContent(`## DJ Mode Configuration`)
                 )
                 .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))
                 .addTextDisplayComponents(

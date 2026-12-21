@@ -90,7 +90,7 @@ module.exports = {
                 const section = new SectionBuilder()
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(
-                            `💜 **Selected Track**\n\n` +
+                            `**Selected Track**\n\n` +
                             `**[${removeEmojis(selectedSong.title)}](${selectedSong.uri})**\n` +
                             `Duration: \`${formatDuration(selectedSong.length)}\``
                         )
@@ -177,7 +177,7 @@ module.exports = {
 
             const container = new ContainerBuilder()
                 .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(`💜 **Your Favorite Songs**`)
+                    new TextDisplayBuilder().setContent(`**Your Favorite Songs**`)
                 )
                 .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))
                 .addTextDisplayComponents(
@@ -262,7 +262,7 @@ module.exports = {
                     const successContainer = new ContainerBuilder()
                         .addTextDisplayComponents(
                             new TextDisplayBuilder().setContent(
-                                `### Track Added 💜\n\n` +
+                                `### Track Added\n\n` +
                                 `**[${removeEmojis(selectedSong.title)}](${selectedSong.uri})** by \`${removeEmojis(selectedSong.author || 'Unknown')}\` added to queue.`
                             )
                         )
@@ -326,7 +326,7 @@ module.exports = {
                     const successContainer = new ContainerBuilder()
                         .addTextDisplayComponents(
                             new TextDisplayBuilder().setContent(
-                                `### Track Added 💜\n\n` +
+                                `### Track Added\n\n` +
                                 `**[${removeEmojis(selectedSong.title)}](${selectedSong.uri})** by \`${removeEmojis(selectedSong.author || 'Unknown')}\` added to queue.`
                             )
                         )
@@ -447,7 +447,7 @@ module.exports = {
                 const successContainer = new ContainerBuilder()
                     .addTextDisplayComponents(
                         new TextDisplayBuilder().setContent(
-                            `### Playlist Added 💜\n\n` +
+                            `### Playlist Added\n\n` +
                             `**Favorites** with \`${addedCount}\` tracks added to queue.`
                         )
                     )

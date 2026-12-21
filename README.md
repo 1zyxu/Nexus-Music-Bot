@@ -32,3 +32,9 @@ Startup replaces the application's global command list. Use a dedicated Discord 
 Use Node 22.12 or later. Run `npm ci` and `npm test`. The tests exercise command definitions, components, autocomplete, prefix modules, local imports, queue interactions and session restoration without a live Discord token. For a separately running Lavalink instance, copy the configuration template to `config.yml`, match the node credentials and run `npm run dev`. The bundled launcher always selects its private local node.
 
 Spotify resolution, Genius lyrics and webhook reports require their own credentials. Search and playback availability depend on provider access from the host. A successful search alone does not verify voice playback.
+
+### Audio sources
+
+The Java bundle uses the YouTube plugin for search and playback. When a single YouTube result is an NCS release, the bot checks the label's official page for the same video ID. An exact match uses the label's original audio and credits NCS in the player. Other results stay on the original source. YouTube may require sign-in or limit playback even when search works.
+
+The bundled node listens on loopback only. Keep this setting private. Local file playback is enabled for the label cache under `nexus/data/label-audio/`. The hourly cleanup removes files older than 24 hours. No music files are included in the JAR.
